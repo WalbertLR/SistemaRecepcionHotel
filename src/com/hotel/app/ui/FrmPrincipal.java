@@ -1,0 +1,119 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package com.hotel.app.ui;
+
+import com.hotel.app.model.Sesion;
+import java.awt.*;
+import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+
+/**
+ *
+ * @author walbe
+ */
+public class FrmPrincipal extends JFrame {
+    private CardLayout cardLayout;
+    private JPanel panelContenido;
+
+    private PanelDashboard panelDashboard;
+    private PanelRecepcion panelRecepcion;
+    private PanelReservas panelReservas;
+    private PanelHuespedes panelHuespedes;
+    private PanelMantenimiento panelMantenimiento;
+    private PanelHabitaciones panelHabitaciones;
+    private PanelReportes panelReportes;
+    
+    public FrmPrincipal() {
+        setTitle("Sistema de Gestión Hotelera - Usuario: " + Sesion.nombre + " [" + Sesion.rol + "]");
+        setSize(1200, 720);
+        setLocationRelativeTo(null);
+        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        setLayout(new BorderLayout());
+
+        // Menú lateral
+        JPanel menuLateral = new JPanel();
+        menuLateral.setLayout(new GridLayout(9, 1, 5, 8));
+        menuLateral.setBackground(new Color(33, 37, 41));
+        menuLateral.setBorder(new EmptyBorder(15, 10, 15, 10));
+        menuLateral.setPreferredSize(new Dimension(210, 0));
+
+        JLabel lblLogo = new JLabel("HOTEL SYSTEM", SwingConstants.CENTER);
+        lblLogo.setForeground(Color.WHITE);
+        lblLogo.setFont(new Font("Segoe UI", Font.BOLD, 16));
+        menuLateral.add(lblLogo);
+
+        JButton btnDashboard = crearBotonMenu("Dashboard");
+        JButton btnRecepcion = crearBotonMenu("Recepción (In/Out)");
+        JButton btnReservas = crearBotonMenu("Reservas");
+        JButton btnHuespedes = crearBotonMenu("Huéspedes");
+        JButton btnMantenimiento = crearBotonMenu("Mantenimiento");
+        JButton btnHabitaciones = crearBotonMenu("Habitaciones");
+        JButton btnReportes = crearBotonMenu("Reportes");
+        JButton btnSalir = crearBotonMenu("Cerrar Sesión");
+
+        menuLateral.add(btnDashboard);
+        menuLateral.add(btnRecepcion);
+        menuLateral.add(btnReservas);
+        menuLateral.add(btnHuespedes);
+        menuLateral.add(btnMantenimiento);
+        menuLateral.add(btnHabitaciones);
+        menuLateral.add(btnReportes);
+        menuLateral.add(btnSalir);
+
+        // Control de permisos por rol
+        if ("RECEPCION".equals(Sesion.rol)) {
+            btnHabitaciones.setEnabled(false);
+            btnReportes.setEnabled(false);
+        } else if ("MANTENIMIENTO".equals(Sesion.rol)) {
+            btnRecepcion.setEnabled(false);
+            btnReservas.setEnabled(false);
+            btnHuespedes.setEnabled(false);
+            btnHabitaciones.setEnabled(false);
+            btnReportes.setEnabled(false);
+        }
+
+        // Contenedor central con CardLayout
+        cardLayout = new CardLayout();
+        panelContenido = new JPanel(cardLayout);
+
+        panelDashboard = new PanelDashboard();
+        panelRecepcion = new PanelRecepcion();
+        panelReservas = new PanelReservas();
+        panelHuespedes = new PanelHuespedes();
+        panelMantenimiento = new PanelMantenimiento();
+        panelHabitaciones = new PanelHabitaciones();
+        panelReportes = new PanelReportes();
+
+        panelContenido.add(panelDashboard, "DASHBOARD");
+        panelContenido.add(panelRecepcion, "RECEPCION");
+        panelContenido.add(panelReservas, "RESERVAS");
+        panelContenido.add(panelHuespedes, "HUESPEDES");
+        panelContenido.add(panelMantenimiento, "MANTENIMIENTO");
+        panelContenido.add(panelHabitaciones, "HABITACIONES");
+        panelContenido.add(panelReportes, "REPORTES");
+
+        // Eventos de navegación (refrescan datos automáticamente al entrar)
+        btnDashboard.addActionListener(e -> { panelDashboard.cargarDatos(); cardLayout.show(panelContenido, "DASHBOARD"); });
+        btnRecepcion.addActionListener(e -> { panelRecepcion.cargarDatos(); cardLayout.show(panelContenido, "RECEPCION"); });
+        btnReservas.addActionListener(e -> { panelReservas.cargarDatos(); cardLayout.show(panelContenido, "RESERVAS"); });
+        btnHuespedes.addActionListener(e -> { panelHuespedes.cargarDatos(); cardLayout.show(panelContenido, "HUESPEDES"); });
+        btnMantenimiento.addActionListener(e -> { panelMantenimiento.cargarDatos(); cardLayout.show(panelContenido, "MANTENIMIENTO"); });
+        btnHabitaciones.addActionListener(e -> { panelHabitaciones.cargarDatos(); cardLayout.show(panelContenido, "HABITACIONES"); });
+        btnReportes.addActionListener(e -> { panelReportes.cargarDatos(); cardLayout.show(panelContenido, "REPORTES"); });
+        btnSalir.addActionListener(e -> { new FrmLogin().setVisible(true); dispose(); });
+
+        add(menuLateral, BorderLayout.WEST);
+        add(panelContenido, BorderLayout.CENTER);
+        panelDashboard.cargarDatos();
+    }
+
+    private JButton crearBotonMenu(String texto) {
+        JButton btn = new JButton(texto);
+        btn.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        btn.setFocusPainted(false);
+        return btn;
+    }
+    
+}
