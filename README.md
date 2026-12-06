@@ -16,7 +16,7 @@
 </div>
  👥 Equipo de Desarrollo (ITLA)
 
- | # | Estudiante | Matrícula |
+ | # | Estudiantes | Matrícula |
 | :---: | :--- | :---: |
 | **1** | **Camilo Santana** | `2024-2443` |
 | **2** | **Luis Ernesto Vargas** | `2025-1071` |
