@@ -3,7 +3,20 @@
     <editor-bookmarks xmlns="http://www.netbeans.org/ns/editor-bookmarks/2" lastBookmarkId="0"/>
     <open-files xmlns="http://www.netbeans.org/ns/projectui-open-files/2">
         <group>
-            <file>file:/C:/Users/walbe/Desktop/Proyecto%20Programacion%201/SistemaRecepcionHotel/src/sistemarecepcionhotel/SistemaRecepcionHotel.java</file>
+            <file>file:/C:/Users/Luis%20Ernesto%20Vargas/Desktop/p1%20proyectof/SistemaRecepcionHotel/src/com/hotel/app/ui/PanelReportes.java</file>
+            <file>file:/C:/Users/Luis%20Ernesto%20Vargas/Desktop/p1%20proyectof/SistemaRecepcionHotel/src/com/hotel/app/ui/PanelReservas.java</file>
+            <file>file:/C:/Users/Luis%20Ernesto%20Vargas/Desktop/p1%20proyectof/SistemaRecepcionHotel/src/com/hotel/app/ui/PanelMantenimiento.java</file>
+            <file>file:/C:/Users/Luis%20Ernesto%20Vargas/Desktop/p1%20proyectof/SistemaRecepcionHotel/src/com/hotel/app/ui/PanelDashboard.java</file>
+            <file>file:/C:/Users/Luis%20Ernesto%20Vargas/Desktop/p1%20proyectof/SistemaRecepcionHotel/src/com/hotel/app/ui/PanelHabitaciones.java</file>
+            <file>file:/C:/Users/Luis%20Ernesto%20Vargas/Desktop/p1%20proyectof/SistemaRecepcionHotel/src/com/hotel/app/db/ConexionSQL.java</file>
+            <file>file:/C:/Users/Luis%20Ernesto%20Vargas/Desktop/p1%20proyectof/SistemaRecepcionHotel/src/com/hotel/app/model/Sesion.java</file>
+            <file>file:/C:/Users/Luis%20Ernesto%20Vargas/Desktop/p1%20proyectof/SistemaRecepcionHotel/src/com/hotel/app/ui/FrmLogin.java</file>
+            <file>file:/C:/Users/Luis%20Ernesto%20Vargas/Desktop/p1%20proyectof/SistemaRecepcionHotel/src/com/hotel/app/ui/FrmPrincipal.java</file>
+            <file>file:/C:/Users/Luis%20Ernesto%20Vargas/Desktop/p1%20proyectof/SistemaRecepcionHotel/src/com/hotel/app/ui/PanelRecepcion.java</file>
+            <file>file:/C:/Users/Luis%20Ernesto%20Vargas/Desktop/p1%20proyectof/SistemaRecepcionHotel/src/com/hotel/app/model/Reserva.java</file>
+            <file>file:/C:/Users/Luis%20Ernesto%20Vargas/Desktop/p1%20proyectof/SistemaRecepcionHotel/src/com/hotel/app/model/Huesped.java</file>
+            <file>file:/C:/Users/Luis%20Ernesto%20Vargas/Desktop/p1%20proyectof/SistemaRecepcionHotel/src/com/hotel/app/model/Habitacion.java</file>
+            <file>file:/C:/Users/Luis%20Ernesto%20Vargas/Desktop/p1%20proyectof/SistemaRecepcionHotel/src/com/hotel/app/ui/PanelHuespedes.java</file>
         </group>
     </open-files>
 </project-private>
