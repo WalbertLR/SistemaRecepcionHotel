@@ -19,7 +19,7 @@
 
 ## 📖 Descripción General
 
-**SistemaRecepcionHotel** es una aplicación de escritorio robusta y moderna desarrollada en **Java Swing**, orientada a optimizar y centralizar las operaciones diarias de un hotel. El sistema integra en una sola interfaz intuitiva el control de habitaciones, recepción (*Check-In / Check-Out*), reservaciones, gestión de huéspedes, mantenimiento técnico, reportes y administración de usuarios por roles.
+**SistemaRecepcionHotel** es una aplicación de escritorio desarrollada en **Java Swing**, orientada a centralizar y agilizar las operaciones diarias de un hotel. Integra en una misma interfaz el control de habitaciones, recepción (*Check-In / Check-Out*), reservaciones, gestión de huéspedes, mantenimiento técnico, reportes y administración de usuarios según su rol.
 
 ---
 
@@ -28,7 +28,7 @@
 | Módulo | Descripción Funcional |
 | :--- | :--- |
 | 📊 **Dashboard Ejecutivo** | Panel principal con métricas clave en tiempo real sobre ocupación, ingresos y estado operativo del hotel. |
-| 🛎️ **Recepción (In / Out)** | Gestión ágil de entradas y salidas de huéspedes, asignación directa de habitaciones y control de estadías. |
+| 🛎️ **Recepción (In / Out)** | Gestión de entradas y salidas de huéspedes, asignación directa de habitaciones y control de estadías. |
 | 📅 **Reservas** | Programación, consulta y administración de reservaciones futuras con validación de disponibilidad. |
 | 🧑‍🤝‍🧑 **Huéspedes** | Registro completo, historial y búsqueda rápida de clientes alojados o recurrentes. |
 | 🛠️ **Mantenimiento y Reparaciones** | • **KPIs en vivo:** Contadores de *Pendientes*, *Prioridad Alta*, *Hab. en Mantenimiento* y *Resueltos*.<br>• **Registro de Fallas:** Clasificación por habitación, especialidad (*Electricidad*, *Plomería*, etc.), prioridad, encargado y bloqueo automático de habitación.<br>• **Tickets Imprimibles:** Historial detallado, panel de inspección y generación de **Orden de Mantenimiento** lista para imprimir con firma del técnico. |
