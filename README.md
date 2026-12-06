@@ -16,13 +16,6 @@
 </div>
 ## 👥 Equipo de Desarrollo (ITLA)
 
-* **Camilo Santana** — Matrícula: `2024-2443`
-* **Luis Ernesto Vargas** — Matrícula: `2025-1071`
-* **Ashley Chalas** — Matrícula: `2026-0038`
-* **Juan Naveo** — Matrícula: `2026-0123`
-* **Walbert Lorenzo** — Matrícula: `2026-1031`
-* **Juan De La Cruz** — Matrícula: `2026-1033`
-
 | # | Estudiante | Matrícula |
 | :---: | :--- | :---: |
 | **1** | **Camilo Santana** | `2024-2443` |
@@ -32,7 +25,6 @@
 | **5** | **Walbert Lorenzo** | `2026-1031` |
 | **6** | **Juan De La Cruz** | `2026-1033` |
 
-**Docente:** Prof. Jesús Quezada — **Instituto Tecnológico de Las Américas (ITLA)**
 ---
 
 ## 📖 Descripción General
