@@ -49,7 +49,7 @@ public class FrmPrincipal extends JFrame {
         JButton btnReservas = crearBotonMenu("Reservas");
         JButton btnHuespedes = crearBotonMenu("Huéspedes");
         JButton btnMantenimiento = crearBotonMenu("Mantenimiento");
-        JButton btnHabitaciones = crearBotonMenu("Habitaciones");
+        JButton btnHabitaciones = crearBotonMenu("Administración");
         JButton btnReportes = crearBotonMenu("Reportes");
         JButton btnSalir = crearBotonMenu("Cerrar Sesión");
 
@@ -64,7 +64,7 @@ public class FrmPrincipal extends JFrame {
 
         // Control de permisos por rol
         if ("RECEPCION".equals(Sesion.rol)) {
-            btnHabitaciones.setEnabled(false);
+            btnHabitaciones.setEnabled(true);
             btnReportes.setEnabled(false);
         } else if ("MANTENIMIENTO".equals(Sesion.rol)) {
             btnRecepcion.setEnabled(false);
