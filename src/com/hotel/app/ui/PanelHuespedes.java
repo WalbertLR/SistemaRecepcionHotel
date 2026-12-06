@@ -134,8 +134,7 @@ public class PanelHuespedes extends JPanel {
         String sql = "SELECT id_huesped, documento, nombre_completo, telefono, correo, categoria " +
                      "FROM Huespedes WHERE documento LIKE ? OR nombre_completo LIKE ? ORDER BY id_huesped DESC";
 
-        try (Connection con = ConexionSQL.getConexion();
-             PreparedStatement ps = con.prepareStatement(sql)) {
+        try (PreparedStatement ps = ConexionSQL.getConexion().prepareStatement(sql)) {
             ps.setString(1, "%" + filtro + "%");
             ps.setString(2, "%" + filtro + "%");
             try (ResultSet rs = ps.executeQuery()) {
@@ -165,8 +164,7 @@ public class PanelHuespedes extends JPanel {
         }
 
         String sql = "INSERT INTO Huespedes (documento, nombre_completo, telefono, correo, categoria) VALUES (?, ?, ?, ?, ?)";
-        try (Connection con = ConexionSQL.getConexion();
-             PreparedStatement ps = con.prepareStatement(sql)) {
+        try (PreparedStatement ps = ConexionSQL.getConexion().prepareStatement(sql)) {
             ps.setString(1, doc);
             ps.setString(2, nombre);
             ps.setString(3, txtTelefono.getText().trim());
@@ -190,8 +188,7 @@ public class PanelHuespedes extends JPanel {
         if (idHuespedSeleccionado == -1) return;
 
         String sql = "UPDATE Huespedes SET documento=?, nombre_completo=?, telefono=?, correo=?, categoria=? WHERE id_huesped=?";
-        try (Connection con = ConexionSQL.getConexion();
-             PreparedStatement ps = con.prepareStatement(sql)) {
+        try (PreparedStatement ps = ConexionSQL.getConexion().prepareStatement(sql)) {
             ps.setString(1, txtDocumento.getText().trim());
             ps.setString(2, txtNombre.getText().trim());
             ps.setString(3, txtTelefono.getText().trim());

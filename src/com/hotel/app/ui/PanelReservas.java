@@ -122,9 +122,8 @@ public class PanelReservas extends JPanel {
     private void cargarComboHuespedes() {
         cmbHuesped.removeAllItems();
         String sql = "SELECT id_huesped, documento, nombre_completo, categoria FROM Huespedes ORDER BY nombre_completo";
-        try (Connection con = ConexionSQL.getConexion();
-             PreparedStatement ps = con.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
+        try (PreparedStatement ps = ConexionSQL.getConexion().prepareStatement(sql);
+     ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 String etiqueta = rs.getString("nombre_completo") + " (" + rs.getString("documento") + ") [" + rs.getString("categoria") + "]";
                 cmbHuesped.addItem(new ItemCombo(rs.getInt("id_huesped"), etiqueta));
@@ -151,15 +150,14 @@ public class PanelReservas extends JPanel {
         }
 
         // Consulta anti-solapamiento: excluye habitaciones en MANTENIMIENTO o con reservas cruzadas
-        String sql = "SELECT id_habitacion, numero, tipo, precio_noche FROM Habitaciones " +
-                     "WHERE estado <> 'MANTENIMIENTO' AND id_habitacion NOT IN (" +
-                     "  SELECT id_habitacion FROM Reservas " +
-                     "  WHERE estado IN ('PENDIENTE', 'ACTIVA') " +
-                     "  AND (fecha_entrada < ? AND fecha_salida > ?)" +
-                     ") ORDER BY numero";
+        String sql = "SELECT id_habitacion, numero, tipo, precio_noche FROM Habitaciones "
+                + "WHERE estado <> 'MANTENIMIENTO' AND id_habitacion NOT IN ("
+                + "  SELECT id_habitacion FROM Reservas "
+                + "  WHERE estado IN ('PENDIENTE', 'ACTIVA') "
+                + "  AND (fecha_entrada < ? AND fecha_salida > ?)"
+                + ") ORDER BY numero";
 
-        try (Connection con = ConexionSQL.getConexion();
-             PreparedStatement ps = con.prepareStatement(sql)) {
+        try (PreparedStatement ps = ConexionSQL.getConexion().prepareStatement(sql)) {
             ps.setDate(1, Date.valueOf(salida));
             ps.setDate(2, Date.valueOf(entrada));
 
@@ -191,7 +189,9 @@ public class PanelReservas extends JPanel {
             LocalDate entrada = LocalDate.parse(txtFechaEntrada.getText().trim());
             LocalDate salida = LocalDate.parse(txtFechaSalida.getText().trim());
             long noches = ChronoUnit.DAYS.between(entrada, salida);
-            if (noches <= 0) return;
+            if (noches <= 0) {
+                return;
+            }
 
             double subtotal = noches * hab.precioNoche;
             String notaTarifa = noches + " noche(s) tarifa estándar";
@@ -224,10 +224,10 @@ public class PanelReservas extends JPanel {
         String sqlInsert = "INSERT INTO Reservas (id_huesped, id_habitacion, fecha_entrada, fecha_salida, estado, total_hospedaje) VALUES (?, ?, ?, ?, 'PENDIENTE', ?)";
         String sqlUpdateHab = "UPDATE Habitaciones SET estado = 'RESERVADA' WHERE id_habitacion = ? AND estado = 'DISPONIBLE'";
 
-        try (Connection con = ConexionSQL.getConexion()) {
+        Connection con = ConexionSQL.getConexion();
+        try {
             con.setAutoCommit(false); // Transacción para asegurar ambos cambios
-            try (PreparedStatement ps1 = con.prepareStatement(sqlInsert);
-                 PreparedStatement ps2 = con.prepareStatement(sqlUpdateHab)) {
+            try (PreparedStatement ps1 = con.prepareStatement(sqlInsert); PreparedStatement ps2 = con.prepareStatement(sqlUpdateHab)) {
 
                 ps1.setInt(1, huesped.id);
                 ps1.setInt(2, hab.id);
@@ -275,9 +275,8 @@ public class PanelReservas extends JPanel {
         String sqlRes = "UPDATE Reservas SET estado = 'CANCELADA' WHERE id_reserva = ?";
         String sqlHab = "UPDATE Habitaciones SET estado = 'DISPONIBLE' WHERE numero = ? AND estado = 'RESERVADA'";
 
-        try (Connection con = ConexionSQL.getConexion();
-             PreparedStatement ps1 = con.prepareStatement(sqlRes);
-             PreparedStatement ps2 = con.prepareStatement(sqlHab)) {
+        try (PreparedStatement ps1 = ConexionSQL.getConexion().prepareStatement(sqlRes);
+     PreparedStatement ps2 = ConexionSQL.getConexion().prepareStatement(sqlHab)) {
             ps1.setInt(1, idReserva);
             ps1.executeUpdate();
 
@@ -293,24 +292,23 @@ public class PanelReservas extends JPanel {
 
     private void cargarTablaReservas() {
         modeloReservas.setRowCount(0);
-        String sql = "SELECT r.id_reserva, h.nombre_completo, hab.numero, r.fecha_entrada, r.fecha_salida, r.total_hospedaje, r.estado " +
-                     "FROM Reservas r " +
-                     "INNER JOIN Huespedes h ON r.id_huesped = h.id_huesped " +
-                     "INNER JOIN Habitaciones hab ON r.id_habitacion = hab.id_habitacion " +
-                     "ORDER BY r.id_reserva DESC";
+        String sql = "SELECT r.id_reserva, h.nombre_completo, hab.numero, r.fecha_entrada, r.fecha_salida, r.total_hospedaje, r.estado "
+                + "FROM Reservas r "
+                + "INNER JOIN Huespedes h ON r.id_huesped = h.id_huesped "
+                + "INNER JOIN Habitaciones hab ON r.id_habitacion = hab.id_habitacion "
+                + "ORDER BY r.id_reserva DESC";
 
-        try (Connection con = ConexionSQL.getConexion();
-             PreparedStatement ps = con.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
+        try (PreparedStatement ps = ConexionSQL.getConexion().prepareStatement(sql);
+     ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 modeloReservas.addRow(new Object[]{
-                        rs.getInt("id_reserva"),
-                        rs.getString("nombre_completo"),
-                        rs.getString("numero"),
-                        rs.getDate("fecha_entrada"),
-                        rs.getDate("fecha_salida"),
-                        String.format("$%.2f", rs.getDouble("total_hospedaje")),
-                        rs.getString("estado")
+                    rs.getInt("id_reserva"),
+                    rs.getString("nombre_completo"),
+                    rs.getString("numero"),
+                    rs.getDate("fecha_entrada"),
+                    rs.getDate("fecha_salida"),
+                    String.format("$%.2f", rs.getDouble("total_hospedaje")),
+                    rs.getString("estado")
                 });
             }
         } catch (SQLException ex) {
@@ -320,20 +318,36 @@ public class PanelReservas extends JPanel {
 
     // Clases auxiliares internas para manejar IDs ocultos en los JComboBox
     private static class ItemCombo {
+
         int id;
         String texto;
-        ItemCombo(int id, String texto) { this.id = id; this.texto = texto; }
-        @Override public String toString() { return texto; }
+
+        ItemCombo(int id, String texto) {
+            this.id = id;
+            this.texto = texto;
+        }
+
+        @Override
+        public String toString() {
+            return texto;
+        }
     }
 
     private static class ItemHabitacion {
+
         int id;
         String numero, tipo;
         double precioNoche;
+
         ItemHabitacion(int id, String numero, String tipo, double precioNoche) {
-            this.id = id; this.numero = numero; this.tipo = tipo; this.precioNoche = precioNoche;
+            this.id = id;
+            this.numero = numero;
+            this.tipo = tipo;
+            this.precioNoche = precioNoche;
         }
-        @Override public String toString() {
+
+        @Override
+        public String toString() {
             return "Hab. " + numero + " - " + tipo + " ($" + precioNoche + "/noche)";
         }
     }

@@ -19,12 +19,17 @@ public class ConexionSQL {
     private static final String PASS = "LaPasswordSQL"; 
     private static Connection conexion = null;
 
-    public static Connection getConexion() throws SQLException {
+   public static Connection getConexion() {
+    try {
         if (conexion == null || conexion.isClosed()) {
+            Class.forName("com.microsoft.sqlserver.jdbc.SQLServerDriver");
             conexion = DriverManager.getConnection(URL, USER, PASS);
         }
-        return conexion;
+    } catch (Exception e) {
+        System.out.println("Error de conexión: " + e.getMessage());
     }
+    return conexion;
+}
 }
     
 

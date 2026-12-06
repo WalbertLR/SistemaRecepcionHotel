@@ -58,7 +58,7 @@ public class PanelReportes extends JPanel {
         JPanel panelnorte = new JPanel(new BorderLayout());
         panelnorte.setOpaque(false);
 
-        JPanel barrasuperior = new JPanel(new BorderLayout(15,0));
+        JPanel barrasuperior = new JPanel(new BorderLayout(15, 0));
         barrasuperior.setOpaque(false);
 
         JLabel lbltitulo = new JLabel("Reportes e Ingresos");
@@ -174,18 +174,25 @@ public class PanelReportes extends JPanel {
     }
 
     private void cargarkpiactual() {
+
         String sqlocupacion = "SELECT COUNT(*) AS total, "
                 + "SUM(CASE WHEN estado = 'OCUPADA' THEN 1 ELSE 0 END) AS ocupadas "
                 + "FROM Habitaciones";
         String sqltickets = "SELECT COUNT(*) AS pendientes FROM Reportes WHERE estado = 'PENDIENTE'";
-        try (Connection con = ConexionSQL.getConexion()) {
 
-            try (PreparedStatement ps = con.prepareStatement(sqlocupacion); ResultSet rs = ps.executeQuery()) {
+        try {
+            try (PreparedStatement ps = ConexionSQL.getConexion().prepareStatement(sqlocupacion); ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
                     int total = rs.getInt("total");
                     int ocupadas = rs.getInt("ocupadas");
                     double porcentaje = (total > 0) ? (ocupadas * 100.0 / total) : 0.0;
                     lbltasaocupacion.setText(String.format("%.1f%% (%d/%d)", porcentaje, ocupadas, total));
+                }
+            }
+
+            try (PreparedStatement ps2 = ConexionSQL.getConexion().prepareStatement(sqltickets); ResultSet rs2 = ps2.executeQuery()) {
+                if (rs2.next()) {
+                    lblticketspendientes.setText(String.valueOf(rs2.getInt("pendientes")));
                 }
             }
         } catch (SQLException ex) {
@@ -195,23 +202,22 @@ public class PanelReportes extends JPanel {
         }
     }
 
-    private void cargartablaresumenperiodo(String fInicio, String fFin){
-    modelotabla.setRowCount(0);
-    
-    String sql = "SELECT r.id_reserva, h.numero, h.tipo, hu.nombre_completo, hu.categoria, " +
-                     "r.fecha_entrada, r.fecha_salida, r.total_hospedaje, " +
-                     "ISNULL((SELECT SUM(c.cantidad * c.precio_unitario) FROM Consumos c WHERE c.id_reserva = r.id_reserva), 0) AS total_consumos " +
-                     "FROM Reservas r " +
-                     "INNER JOIN Habitaciones h ON r.id_habitacion = h.id_habitacion " +
-                     "INNER JOIN Huespedes hu ON r.id_huesped = hu.id_huesped " +
-                     "WHERE r.estado = 'FINALIZADA' AND r.fecha_salida BETWEEN ? AND ? " +
-                     "ORDER BY r.fecha_salida DESC";
-    
-    double sumaingresosperiodo = 0.0;
+    private void cargartablaresumenperiodo(String fInicio, String fFin) {
+        modelotabla.setRowCount(0);
+
+        String sql = "SELECT r.id_reserva, h.numero, h.tipo, hu.nombre_completo, hu.categoria, "
+                + "r.fecha_entrada, r.fecha_salida, r.total_hospedaje, "
+                + "ISNULL((SELECT SUM(c.cantidad * c.precio_unitario) FROM Consumos c WHERE c.id_reserva = r.id_reserva), 0) AS total_consumos "
+                + "FROM Reservas r "
+                + "INNER JOIN Habitaciones h ON r.id_habitacion = h.id_habitacion "
+                + "INNER JOIN Huespedes hu ON r.id_huesped = hu.id_huesped "
+                + "WHERE r.estado = 'FINALIZADA' AND r.fecha_salida BETWEEN ? AND ? "
+                + "ORDER BY r.fecha_salida DESC";
+
+        double sumaingresosperiodo = 0.0;
         int conteoestadias = 0;
-        
-        try (Connection con = ConexionSQL.getConexion();
-             PreparedStatement ps = con.prepareStatement(sql)) {
+
+        try (PreparedStatement ps = ConexionSQL.getConexion().prepareStatement(sql)) {
 
             ps.setDate(1, Date.valueOf(fInicio));
             ps.setDate(2, Date.valueOf(fFin));
@@ -240,7 +246,7 @@ public class PanelReportes extends JPanel {
                     modelotabla.addRow(fila);
                 }
             }
-            
+
             lblingresostotales.setText(String.format("$%,.2f", sumaingresosperiodo));
             lblestadiascompletadas.setText(String.valueOf(conteoestadias));
 
@@ -249,9 +255,9 @@ public class PanelReportes extends JPanel {
                     "Error al cargar historial de reportes: " + ex.getMessage(),
                     "Error SQL", JOptionPane.ERROR_MESSAGE);
         }
-        
+
     }
-    
+
     private void exportartabla() {
         if (modelotabla.getRowCount() == 0) {
             JOptionPane.showMessageDialog(this, "No hay datos en la tabla para exportar.", "Aviso", JOptionPane.INFORMATION_MESSAGE);
@@ -265,13 +271,12 @@ public class PanelReportes extends JPanel {
         if (fileChooser.showSaveDialog(this) == JFileChooser.APPROVE_OPTION) {
             File archivo = fileChooser.getSelectedFile();
             try (FileWriter fw = new FileWriter(archivo)) {
-               
+
                 for (int i = 0; i < modelotabla.getColumnCount(); i++) {
                     fw.write(modelotabla.getColumnName(i) + (i < modelotabla.getColumnCount() - 1 ? "," : ""));
                 }
                 fw.write("\n");
 
-               
                 for (int row = 0; row < modelotabla.getRowCount(); row++) {
                     for (int col = 0; col < modelotabla.getColumnCount(); col++) {
                         String valor = String.valueOf(modelotabla.getValueAt(row, col)).replace(",", ".");
