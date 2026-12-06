@@ -9,11 +9,9 @@
 [![Database](https://img.shields.io/badge/Database-SQL%20Server-CC2927?style=for-the-badge&logo=microsoftsqlserver&logoColor=white)](https://www.microsoft.com/sql-server)
 [![ITLA](https://img.shields.io/badge/Institución-ITLA-003366?style=for-the-badge)](https://itla.edu.do/)
 
-<p align="center">
-  <b>Proyecto Final — Desarrollo de Software</b><br>
-  <i>Instituto Tecnológico de Las Américas (ITLA)</i><br>
-  <b>Docente:</b> Prof. Jesús Quezada
-</p>
+**Proyecto Final — Desarrollo de Software**  
+*Instituto Tecnológico de Las Américas (ITLA)*  
+**Docente:** Prof. Jesús Quezada
 
 </div>
 
