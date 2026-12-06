@@ -87,3 +87,14 @@ INSERT INTO Huespedes (documento, nombre_completo, telefono, correo, categoria) 
 ('402-1234567-8', 'Carlos Martínez', '809-555-0101', 'carlos@mail.com', 'REGULAR'),
 ('001-9876543-2', 'Ana Sofía Gómez', '829-555-0202', 'ana.vip@mail.com', 'VIP');
 GO
+
+SELECT 
+    r.id_reporte AS Ticket,
+    h.numero AS Habitacion,
+    r.prioridad AS Prioridad,
+    r.descripcion AS Detalle,
+    DATEDIFF(MINUTE, r.fecha_creacion, GETDATE()) AS Minutos_Transcurridos
+FROM Reportes r
+INNER JOIN Habitaciones h ON r.id_habitacion = h.id_habitacion
+WHERE r.estado = 'PENDIENTE'
+ORDER BY r.fecha_creacion ASC;
