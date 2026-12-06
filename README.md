@@ -1,44 +1,55 @@
-# 🏨 Sistema de Gestión Hotelera (`SistemaRecepcionHotel`)
+<div align="center">
 
-Aplicación de escritorio desarrollada en **Java (Java Swing)** con **Apache NetBeans** y base de datos SQL (`HotelDB.sql`), diseñada para centralizar la operación diaria de un hotel de forma rápida, visual y organizada.
+# 🏨 Sistema de Gestión Hotelera
+### `SistemaRecepcionHotel` — Solución Integral de Administración y Recepción
 
-> **Institución:** Instituto Tecnológico de Las Américas (ITLA)  
-> **Asignatura / Proyecto Final:** Desarrollo de Software  
-> **Docente:** Jesús Quezada
+[![Java](https://img.shields.io/badge/Java-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)](https://www.java.com/)
+[![Swing](https://img.shields.io/badge/GUI-Java%20Swing-007396?style=for-the-badge&logo=java&logoColor=white)](https://docs.oracle.com/javase/tutorial/uiswing/)
+[![NetBeans](https://img.shields.io/badge/IDE-Apache%20NetBeans-1B6AC6?style=for-the-badge&logo=apachenetbeanside&logoColor=white)](https://netbeans.apache.org/)
+[![Database](https://img.shields.io/badge/Database-SQL%20Server-CC2927?style=for-the-badge&logo=microsoftsqlserver&logoColor=white)](https://www.microsoft.com/sql-server)
+[![ITLA](https://img.shields.io/badge/Institución-ITLA-003366?style=for-the-badge)](https://itla.edu.do/)
 
----
+<p align="center">
+  <b>Proyecto Final — Desarrollo de Software</b><br>
+  <i>Instituto Tecnológico de Las Américas (ITLA)</i><br>
+  <b>Docente:</b> Prof. Jesús Quezada
+</p>
 
-## ✨ Características Principales
-
-* **Navegación Centralizada (`FrmPrincipal`):** Menú lateral de acceso rápido a *Dashboard*, *Recepción (In/Out)*, *Reservas*, *Huéspedes*, *Mantenimiento*, *Habitaciones*, *Reportes* y *Cerrar Sesión*, con indicador del usuario activo y su rol.
-* **Módulo de Mantenimiento y Reparaciones (`PanelMantenimiento`):**
-  * **Indicadores en tiempo real:** Contadores visuales para *Pendientes*, *Prioridad Alta*, *Hab. Mantenimiento* y *Resueltos*.
-  * **Registro de fallas:** Selección de habitación, especialidad (*Electricidad*, *Plomería*, entre otras), prioridad, encargado, zona y descripción, con opción para bloquear automáticamente la habitación si está libre.
-  * **Control de tickets y seguimiento:** Pestañas de *Pendientes*, *Historial* y *Habitaciones* con búsqueda, panel lateral de *Detalle del Ticket* y generación de **Orden de Mantenimiento imprimible** con espacio para firma del técnico.
-* **Gestión Integral del Hotel:** Módulos de administración, recepción, reservas, huéspedes, habitaciones y reportes conectados a la base de datos.
-
----
-
-## 🛠️ Tecnologías y Herramientas
-
-* **Lenguaje:** Java (JDK)
-* **Interfaz Gráfica:** Java Swing
-* **IDE:** Apache NetBeans
-* **Base de Datos:** SQL (`HotelDB.sql` / `ConexionSQL`)
-* **Control de Versiones:** Git y GitHub
+</div>
 
 ---
 
-## 📁 Estructura del Proyecto
+## 📖 Descripción General
+
+**SistemaRecepcionHotel** es una aplicación de escritorio robusta y moderna desarrollada en **Java Swing**, orientada a optimizar y centralizar las operaciones diarias de un hotel. El sistema integra en una sola interfaz intuitiva el control de habitaciones, recepción (*Check-In / Check-Out*), reservaciones, gestión de huéspedes, mantenimiento técnico, reportes y administración de usuarios por roles.
+
+---
+
+## ✨ Módulos y Funcionalidades Principales
+
+| Módulo | Descripción Funcional |
+| :--- | :--- |
+| 📊 **Dashboard Ejecutivo** | Panel principal con métricas clave en tiempo real sobre ocupación, ingresos y estado operativo del hotel. |
+| 🛎️ **Recepción (In / Out)** | Gestión ágil de entradas y salidas de huéspedes, asignación directa de habitaciones y control de estadías. |
+| 📅 **Reservas** | Programación, consulta y administración de reservaciones futuras con validación de disponibilidad. |
+| 🧑‍🤝‍🧑 **Huéspedes** | Registro completo, historial y búsqueda rápida de clientes alojados o recurrentes. |
+| 🛠️ **Mantenimiento y Reparaciones** | • **KPIs en vivo:** Contadores de *Pendientes*, *Prioridad Alta*, *Hab. en Mantenimiento* y *Resueltos*.<br>• **Registro de Fallas:** Clasificación por habitación, especialidad (*Electricidad*, *Plomería*, etc.), prioridad, encargado y bloqueo automático de habitación.<br>• **Tickets Imprimibles:** Historial detallado, panel de inspección y generación de **Orden de Mantenimiento** lista para imprimir con firma del técnico. |
+| 🛏️ **Habitaciones** | Inventario visual por estado (*Disponible*, *Ocupada*, *Mantenimiento*, *Limpieza*), tarifas y características. |
+| 📑 **Reportes y Administración** | Generación de informes operativos y control de permisos según el rol del usuario autenticado. |
+
+---
+
+## 🏗️ Arquitectura del Proyecto
 
 ```text
 SistemaRecepcionHotel/
-├── src/
-│   └── com/hotel/app/
-│       ├── db/          # Conexión a base de datos (ConexionSQL)
-│       ├── model/       # Modelos y sesión de usuario
-│       └── ui/          # Ventanas y paneles (FrmPrincipal, PanelMantenimiento, etc.)
-├── lib/                 # Librerías externas del proyecto
-├── nbproject/           # Configuración de Apache NetBeans
-├── HotelDB.sql          # Script de base de datos del sistema
-└── README.md
+├── 📂 src/
+│   └── 📂 com/hotel/app/
+│       ├── 📂 db/              # Conexión y gestión de consultas (ConexionSQL)
+│       ├── 📂 model/           # Entidades del dominio y control de Sesión
+│       └── 📂 ui/              # Interfaces gráficas (FrmPrincipal, PanelMantenimiento, etc.)
+├── 📂 lib/                     # Dependencias y drivers JDBC
+├── 📂 nbproject/               # Configuración del proyecto en Apache NetBeans
+├── 📄 HotelDB.sql              # Script de creación y estructura de la base de datos
+├── 📄 build.xml                # Script de compilación Apache Ant
+└── 📄 README.md                # Documentación oficial del proyecto
