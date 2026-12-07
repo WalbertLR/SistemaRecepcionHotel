@@ -8,9 +8,12 @@ import javax.swing.border.*;
 import javax.swing.table.*;
 
 /**
- * Panel principal del modulo de mantenimiento y reparaciones del hotel.
- * Permite registrar fallas, ver el estado de las habitaciones, cerrar reportes
- * e imprimir o copiar una orden de trabajo.
+ * Panel principal del modulo de mantenimiento y reparaciones del hotel. Permite
+ * registrar fallas, ver el estado de las habitaciones, cerrar reportes e
+ * imprimir o copiar una orden de trabajo.
+ *
+ * @author Luis Vargas
+ * @version 1.0
  */
 public class PanelMantenimiento extends JPanel {
 
@@ -60,6 +63,10 @@ public class PanelMantenimiento extends JPanel {
     private final JTable tabHist = new JTable(modHist);
     private final JTable tabHab = new JTable(modHab);
 
+    /**
+     * Construye el panel con indicadores KPI, formulario de reporte de fallas,
+     * pestañas de seguimiento y vista previa imprimible de tickets.
+     */
     public PanelMantenimiento() {
         setLayout(new BorderLayout(12, 12));
         setBackground(BG_APP);
@@ -256,9 +263,9 @@ public class PanelMantenimiento extends JPanel {
             if (("Hab. " + item.num).equals(habLabel)) {
                 cmbHab.setSelectedIndex(i);
                 areaDetalle.setText("Habitacion: Hab. " + item.num
-                    + "\nEstado actual: " + item.estado
-                    + "\nTotal de fallas: " + item.fallas
-                    + "\nSeguimiento: " + (item.fallas >= 3 ? "Reincidente" : "Normal"));
+                        + "\nEstado actual: " + item.estado
+                        + "\nTotal de fallas: " + item.fallas
+                        + "\nSeguimiento: " + (item.fallas >= 3 ? "Reincidente" : "Normal"));
                 ticketParaImprimir = null;
                 btnImprimir.setEnabled(false);
                 break;
@@ -266,6 +273,11 @@ public class PanelMantenimiento extends JPanel {
         }
     }
 
+    /**
+     * Consulta SQL Server para poblar el selector de habitaciones, las tablas
+     * de pendientes, historial resuelto, estado de habitaciones y tarjetas de
+     * indicadores KPI.
+     */
     // Consulta SQL Server y llena combos, tablas y tarjetas KPI
     public void cargarDatos() {
         cmbHab.removeAllItems();
@@ -276,14 +288,14 @@ public class PanelMantenimiento extends JPanel {
         int pend = 0, urg = 0, mant = 0, res = 0;
 
         String sqlHab = "SELECT id_habitacion, numero, estado, "
-                      + "(SELECT COUNT(*) FROM Reportes r WHERE r.id_habitacion = h.id_habitacion AND r.tipo = 'AVERIA') "
-                      + "FROM Habitaciones h ORDER BY numero";
+                + "(SELECT COUNT(*) FROM Reportes r WHERE r.id_habitacion = h.id_habitacion AND r.tipo = 'AVERIA') "
+                + "FROM Habitaciones h ORDER BY numero";
         String sqlPend = "SELECT r.id_reporte, h.numero, r.prioridad, r.descripcion, CONVERT(VARCHAR(16), r.fecha_creacion, 120) "
-                       + "FROM Reportes r JOIN Habitaciones h ON r.id_habitacion = h.id_habitacion WHERE r.estado = 'PENDIENTE' ORDER BY r.id_reporte DESC";
+                + "FROM Reportes r JOIN Habitaciones h ON r.id_habitacion = h.id_habitacion WHERE r.estado = 'PENDIENTE' ORDER BY r.id_reporte DESC";
         String sqlHist = "SELECT r.id_reporte, h.numero, r.descripcion, CONVERT(VARCHAR(16), r.fecha_cierre, 120), ISNULL(r.observacion_cierre, '-') "
-                       + "FROM Reportes r JOIN Habitaciones h ON r.id_habitacion = h.id_habitacion WHERE r.estado = 'RESUELTO' ORDER BY r.fecha_cierre DESC";
-
-        try (Connection con = ConexionSQL.getConexion(); Statement st = con.createStatement()) {
+                + "FROM Reportes r JOIN Habitaciones h ON r.id_habitacion = h.id_habitacion WHERE r.estado = 'RESUELTO' ORDER BY r.fecha_cierre DESC";
+        Connection con = ConexionSQL.getConexion();
+        try (Statement st = con.createStatement()) {
             // Cargar habitaciones y contar cuantas estan en mantenimiento
             try (ResultSet rs = st.executeQuery(sqlHab)) {
                 while (rs.next()) {
@@ -291,7 +303,9 @@ public class PanelMantenimiento extends JPanel {
                     String num = rs.getString(2);
                     String est = rs.getString(3);
                     int fallas = rs.getInt(4);
-                    if ("MANTENIMIENTO".equals(est)) mant++;
+                    if ("MANTENIMIENTO".equals(est)) {
+                        mant++;
+                    }
                     cmbHab.addItem(new ItemHab(id, num, est, fallas));
                     modHab.addRow(new Object[]{
                         "Hab. " + num,
@@ -306,7 +320,9 @@ public class PanelMantenimiento extends JPanel {
                 while (rs.next()) {
                     pend++;
                     String prio = rs.getString(3);
-                    if ("ALTA".equals(prio)) urg++;
+                    if ("ALTA".equals(prio)) {
+                        urg++;
+                    }
                     String[] d = separar(rs.getString(4));
                     modPend.addRow(new Object[]{rs.getInt(1), "Hab. " + rs.getString(2), d[0], prio, d[1], d[2], rs.getString(5)});
                 }
@@ -329,7 +345,16 @@ public class PanelMantenimiento extends JPanel {
             areaDetalle.setText("Selecciona una fila para ver el ticket.");
             actualizarInfoHab();
         } catch (SQLException ex) {
-            JOptionPane.showMessageDialog(this, "Error SQL: " + ex.getMessage());
+            try {
+                con.rollback();
+            } catch (SQLException ignored) {
+            }
+            JOptionPane.showMessageDialog(this, "Error: " + ex.getMessage());
+        } finally {
+            try {
+                con.setAutoCommit(true);
+            } catch (SQLException ignored) {
+            }
         }
     }
 
@@ -342,12 +367,14 @@ public class PanelMantenimiento extends JPanel {
             return;
         }
         String enc = limpiar(txtEncargado.getText());
-        if (enc.isEmpty()) enc = "Sin asignar";
+        if (enc.isEmpty()) {
+            enc = "Sin asignar";
+        }
         String zona = cmbZona.getSelectedIndex() == 0 ? "" : " [" + cmbZona.getSelectedItem() + "]";
         String texto = "[" + cmbArea.getSelectedItem() + "|" + enc + "] " + desc + zona;
         boolean bloquear = chkBloquear.isSelected() && !"OCUPADA".equals(h.estado) && !"MANTENIMIENTO".equals(h.estado);
-
-        try (Connection con = ConexionSQL.getConexion()) {
+        Connection con = ConexionSQL.getConexion();
+        try {
             con.setAutoCommit(false); // Inicia transaccion para guardar reporte y actualizar estado juntos
             try (PreparedStatement ps = con.prepareStatement("INSERT INTO Reportes (id_habitacion, tipo, prioridad, descripcion) VALUES (?, 'AVERIA', ?, ?)")) {
                 ps.setInt(1, h.id);
@@ -368,26 +395,46 @@ public class PanelMantenimiento extends JPanel {
             cargarDatos();
             JOptionPane.showMessageDialog(this, "Reporte guardado.");
         } catch (SQLException ex) {
-            JOptionPane.showMessageDialog(this, "Error al guardar: " + ex.getMessage());
+            try {
+                con.rollback();
+            } catch (SQLException ignored) {
+            }
+            JOptionPane.showMessageDialog(this, "Error: " + ex.getMessage());
+        } finally {
+            try {
+                con.setAutoCommit(true);
+            } catch (SQLException ignored) {
+            }
         }
     }
 
     // Permite reasignar el encargado de un reporte pendiente
     private void cambiarEncargado() {
         int r = tabPend.getSelectedRow();
-        if (r == -1) { JOptionPane.showMessageDialog(this, "Selecciona un reporte."); return; }
+        if (r == -1) {
+            JOptionPane.showMessageDialog(this, "Selecciona un reporte.");
+            return;
+        }
         int id = (int) modPend.getValueAt(r, 0);
         String actual = modPend.getValueAt(r, 4).toString();
         String nuevo = JOptionPane.showInputDialog(this, "Encargado:", actual.equals("Sin asignar") ? "" : actual);
-        if (nuevo == null) return;
+        if (nuevo == null) {
+            return;
+        }
         nuevo = limpiar(nuevo);
-        if (nuevo.isEmpty()) nuevo = "Sin asignar";
-
-        try (Connection con = ConexionSQL.getConexion()) {
+        if (nuevo.isEmpty()) {
+            nuevo = "Sin asignar";
+        }
+        Connection con = ConexionSQL.getConexion();
+        try {
             String descActual = "";
             try (PreparedStatement ps = con.prepareStatement("SELECT descripcion FROM Reportes WHERE id_reporte = ?")) {
                 ps.setInt(1, id);
-                try (ResultSet rs = ps.executeQuery()) { if (rs.next()) descActual = rs.getString(1); }
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (rs.next()) {
+                        descActual = rs.getString(1);
+                    }
+                }
             }
             String[] d = separar(descActual);
             try (PreparedStatement ps = con.prepareStatement("UPDATE Reportes SET descripcion = ? WHERE id_reporte = ?")) {
@@ -397,30 +444,55 @@ public class PanelMantenimiento extends JPanel {
             }
             cargarDatos();
         } catch (SQLException ex) {
-            JOptionPane.showMessageDialog(this, "Error al actualizar: " + ex.getMessage());
+            try {
+                con.rollback();
+            } catch (SQLException ignored) {
+            }
+            JOptionPane.showMessageDialog(this, "Error: " + ex.getMessage());
+        } finally {
+            try {
+                con.setAutoCommit(true);
+            } catch (SQLException ignored) {
+            }
         }
     }
 
+    /**
+     * Marca el ticket seleccionado como {@code RESUELTO} con su observación de
+     * cierre y devuelve la habitación a {@code DISPONIBLE} si no tiene otros
+     * reportes pendientes.
+     */
     // Marca el reporte como RESUELTO y libera la habitacion si ya no tiene mas pendientes
     private void finalizar() {
         int r = tabPend.getSelectedRow();
-        if (r == -1) { JOptionPane.showMessageDialog(this, "Selecciona un reporte."); return; }
+        if (r == -1) {
+            JOptionPane.showMessageDialog(this, "Selecciona un reporte.");
+            return;
+        }
         int id = (int) modPend.getValueAt(r, 0);
 
         JTextField txtSol = new JTextField("Reparado");
         JTextField txtRep = new JTextField("Ninguno");
         JPanel p = new JPanel(new GridLayout(4, 1, 0, 3));
-        p.add(new JLabel("Solucion:")); p.add(txtSol);
-        p.add(new JLabel("Repuestos usados:")); p.add(txtRep);
+        p.add(new JLabel("Solucion:"));
+        p.add(txtSol);
+        p.add(new JLabel("Repuestos usados:"));
+        p.add(txtRep);
 
-        if (JOptionPane.showConfirmDialog(this, p, "Finalizar #" + id, JOptionPane.OK_CANCEL_OPTION) != JOptionPane.OK_OPTION) return;
+        if (JOptionPane.showConfirmDialog(this, p, "Finalizar #" + id, JOptionPane.OK_CANCEL_OPTION) != JOptionPane.OK_OPTION) {
+            return;
+        }
 
         String sol = limpiar(txtSol.getText());
-        if (sol.isEmpty()) sol = "Reparado";
+        if (sol.isEmpty()) {
+            sol = "Reparado";
+        }
         String rep = limpiar(txtRep.getText());
-        if (rep.isEmpty()) rep = "Ninguno";
-
-        try (Connection con = ConexionSQL.getConexion()) {
+        if (rep.isEmpty()) {
+            rep = "Ninguno";
+        }
+        Connection con = ConexionSQL.getConexion();
+        try {
             con.setAutoCommit(false);
             int idHab = idHabDeReporte(con, id);
             try (PreparedStatement ps = con.prepareStatement("UPDATE Reportes SET estado = 'RESUELTO', observacion_cierre = ?, fecha_cierre = GETDATE() WHERE id_reporte = ?")) {
@@ -428,20 +500,36 @@ public class PanelMantenimiento extends JPanel {
                 ps.setInt(2, id);
                 ps.executeUpdate();
             }
-            if (idHab > 0) liberarSiLibre(con, idHab);
+            if (idHab > 0) {
+                liberarSiLibre(con, idHab);
+            }
             con.commit();
             cargarDatos();
         } catch (SQLException ex) {
-            JOptionPane.showMessageDialog(this, "Error al finalizar: " + ex.getMessage());
+            try {
+                con.rollback();
+            } catch (SQLException ignored) {
+            }
+            JOptionPane.showMessageDialog(this, "Error: " + ex.getMessage());
+        } finally {
+            try {
+                con.setAutoCommit(true);
+            } catch (SQLException ignored) {
+            }
         }
     }
 
     // Elimina un reporte pendiente y revisa si la habitacion puede volver a DISPONIBLE
     private void eliminar() {
         int r = tabPend.getSelectedRow();
-        if (r == -1) { JOptionPane.showMessageDialog(this, "Selecciona un reporte."); return; }
+        if (r == -1) {
+            JOptionPane.showMessageDialog(this, "Selecciona un reporte.");
+            return;
+        }
         int id = (int) modPend.getValueAt(r, 0);
-        if (JOptionPane.showConfirmDialog(this, "Eliminar reporte #" + id + "?", "Confirmar", JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) return;
+        if (JOptionPane.showConfirmDialog(this, "Eliminar reporte #" + id + "?", "Confirmar", JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) {
+            return;
+        }
 
         try (Connection con = ConexionSQL.getConexion()) {
             con.setAutoCommit(false);
@@ -450,7 +538,9 @@ public class PanelMantenimiento extends JPanel {
                 ps.setInt(1, id);
                 ps.executeUpdate();
             }
-            if (idHab > 0) liberarSiLibre(con, idHab);
+            if (idHab > 0) {
+                liberarSiLibre(con, idHab);
+            }
             con.commit();
             cargarDatos();
         } catch (SQLException ex) {
@@ -461,13 +551,15 @@ public class PanelMantenimiento extends JPanel {
     // Muestra los datos del ticket seleccionado y prepara el texto para imprimir
     private void mostrarFicha(JTable t, boolean pend) {
         int r = t.getSelectedRow();
-        if (r == -1) return;
+        if (r == -1) {
+            return;
+        }
         DefaultTableModel m = pend ? modPend : modHist;
 
         String info = "Ticket: #" + m.getValueAt(r, 0)
-                    + "\nHabitacion: " + m.getValueAt(r, 1)
-                    + "\nArea: " + m.getValueAt(r, 2)
-                    + (pend
+                + "\nHabitacion: " + m.getValueAt(r, 1)
+                + "\nArea: " + m.getValueAt(r, 2)
+                + (pend
                         ? "\nPrioridad: " + m.getValueAt(r, 3)
                         + "\nEncargado: " + m.getValueAt(r, 4)
                         + "\nFecha: " + m.getValueAt(r, 6)
@@ -484,14 +576,20 @@ public class PanelMantenimiento extends JPanel {
 
     // Abre un dialogo con la orden de trabajo lista para mandar a imprimir
     private void imprimirTicket() {
-        if (ticketParaImprimir == null) return;
+        if (ticketParaImprimir == null) {
+            return;
+        }
         JTextArea hoja = new JTextArea(ticketParaImprimir);
         hoja.setEditable(false);
         hoja.setFont(new Font("Consolas", Font.PLAIN, 12));
 
         JButton btnPrint = new JButton("Imprimir");
         btnPrint.addActionListener(e -> {
-            try { hoja.print(); } catch (Exception ex) { JOptionPane.showMessageDialog(this, ex.getMessage()); }
+            try {
+                hoja.print();
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(this, ex.getMessage());
+            }
         });
 
         JPanel p = new JPanel(new BorderLayout(0, 8));
@@ -506,23 +604,37 @@ public class PanelMantenimiento extends JPanel {
         String q = txtBuscar.getText().trim().toLowerCase();
         modHist.setRowCount(0);
         String sql = "SELECT r.id_reporte, h.numero, r.descripcion, CONVERT(VARCHAR(16), r.fecha_cierre, 120), ISNULL(r.observacion_cierre, '-') "
-                   + "FROM Reportes r JOIN Habitaciones h ON r.id_habitacion = h.id_habitacion WHERE r.estado = 'RESUELTO' ORDER BY r.fecha_cierre DESC";
-        try (Connection con = ConexionSQL.getConexion(); Statement st = con.createStatement(); ResultSet rs = st.executeQuery(sql)) {
+                + "FROM Reportes r JOIN Habitaciones h ON r.id_habitacion = h.id_habitacion WHERE r.estado = 'RESUELTO' ORDER BY r.fecha_cierre DESC";
+        Connection con = ConexionSQL.getConexion();
+        try (Statement st = con.createStatement(); ResultSet rs = st.executeQuery(sql)) {
             while (rs.next()) {
                 String[] d = separar(rs.getString(3));
                 Object[] fila = new Object[]{rs.getInt(1), "Hab. " + rs.getString(2), d[0], d[1], d[2], rs.getString(4), rs.getString(5)};
                 String textoFila = (fila[0] + " " + fila[1] + " " + fila[2] + " " + fila[3] + " " + fila[4] + " " + fila[6]).toLowerCase();
-                if (q.isEmpty() || textoFila.contains(q)) modHist.addRow(fila);
+                if (q.isEmpty() || textoFila.contains(q)) {
+                    modHist.addRow(fila);
+                }
             }
         } catch (SQLException ex) {
-            JOptionPane.showMessageDialog(this, "Error al buscar: " + ex.getMessage());
+            try {
+                con.rollback();
+            } catch (SQLException ignored) {
+            }
+            JOptionPane.showMessageDialog(this, "Error: " + ex.getMessage());
+        } finally {
+            try {
+                con.setAutoCommit(true);
+            } catch (SQLException ignored) {
+            }
         }
     }
 
     // Muestra el estado y si la habitacion es reincidente (3 o mas fallas)
     private void actualizarInfoHab() {
         ItemHab h = (ItemHab) cmbHab.getSelectedItem();
-        if (h == null) return;
+        if (h == null) {
+            return;
+        }
         lblInfoHab.setText("Hab. " + h.num + " (" + h.estado + ") - Fallas: " + h.fallas);
         lblInfoHab.setForeground(h.fallas >= 3 ? new Color(220, 38, 38) : new Color(100, 116, 139));
     }
@@ -535,14 +647,24 @@ public class PanelMantenimiento extends JPanel {
     private int idHabDeReporte(Connection con, int idRep) throws SQLException {
         try (PreparedStatement ps = con.prepareStatement("SELECT id_habitacion FROM Reportes WHERE id_reporte = ?")) {
             ps.setInt(1, idRep);
-            try (ResultSet rs = ps.executeQuery()) { return rs.next() ? rs.getInt(1) : -1; }
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getInt(1) : -1;
+            }
         }
     }
+    /**
+     * Actualiza el estado de una habitación a {@code DISPONIBLE} si se encontraba en
+     * {@code MANTENIMIENTO} o {@code LIMPIEZA} y ya no posee tickets pendientes.
+     *
+     * @param con   Conexión SQL activa dentro de la transacción actual.
+     * @param idHab Identificador único de la habitación a verificar.
+     * @throws SQLException Si ocurre un error al ejecutar la actualización en la base de datos.
+     */
 
     // Cambia a DISPONIBLE solo si la habitacion estaba en MANTENIMIENTO y no le quedan reportes pendientes
     private void liberarSiLibre(Connection con, int idHab) throws SQLException {
-        String sql = "UPDATE Habitaciones SET estado = 'DISPONIBLE' WHERE id_habitacion = ? AND estado = 'MANTENIMIENTO' "
-                   + "AND NOT EXISTS (SELECT 1 FROM Reportes WHERE id_habitacion = ? AND estado = 'PENDIENTE')";
+        String sql = "UPDATE Habitaciones SET estado = 'DISPONIBLE' WHERE id_habitacion = ? AND estado IN ('MANTENIMIENTO', 'LIMPIEZA') "
+                + "AND NOT EXISTS (SELECT 1 FROM Reportes WHERE id_habitacion = ? AND estado = 'PENDIENTE')";
         try (PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setInt(1, idHab);
             ps.setInt(2, idHab);
@@ -589,7 +711,9 @@ public class PanelMantenimiento extends JPanel {
     private void configurarTabla(JTable t, boolean pend) {
         t.setRowHeight(26);
         t.getSelectionModel().addListSelectionListener(e -> {
-            if (!e.getValueIsAdjusting()) mostrarFicha(t, pend);
+            if (!e.getValueIsAdjusting()) {
+                mostrarFicha(t, pend);
+            }
         });
     }
 
@@ -608,17 +732,29 @@ public class PanelMantenimiento extends JPanel {
 
     private static DefaultTableModel modelo(String[] cols) {
         return new DefaultTableModel(cols, 0) {
-            @Override public boolean isCellEditable(int r, int c) { return false; }
+            @Override
+            public boolean isCellEditable(int r, int c) {
+                return false;
+            }
         };
     }
 
     // Objeto auxiliar para guardar datos de cada habitacion dentro del JComboBox
     private static class ItemHab {
+
         int id, fallas;
         String num, estado;
+
         ItemHab(int id, String num, String estado, int fallas) {
-            this.id = id; this.num = num; this.estado = estado; this.fallas = fallas;
+            this.id = id;
+            this.num = num;
+            this.estado = estado;
+            this.fallas = fallas;
         }
-        @Override public String toString() { return "Hab. " + num + " (" + estado + ")"; }
+
+        @Override
+        public String toString() {
+            return "Hab. " + num + " (" + estado + ")";
+        }
     }
 }

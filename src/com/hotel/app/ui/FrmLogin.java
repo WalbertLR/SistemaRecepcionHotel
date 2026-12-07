@@ -12,13 +12,18 @@ import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 
 /**
+ * Ventana de inicio de sesión y autenticación de usuarios del Sistema de Gestión Hotelera.
+ * Valida las credenciales contra la tabla {@code Usuarios} e inicializa la sesión global.
  *
- * @author walbe
+ * @author Walbert Lorenzo 
+ * @version 1.0
  */
 public class FrmLogin extends JFrame{
     private JTextField txtUsuario;
     private JPasswordField txtClave;
-    
+    /**
+     * Construye y configura la interfaz gráfica del formulario de acceso.
+     */
     public FrmLogin() {
         setTitle("Acceso al Sistema Hotelero");
         setSize(380, 260);
@@ -49,7 +54,10 @@ public class FrmLogin extends JFrame{
         panel.add(btnIngresar);
         add(panel);
     }
-    
+    /**
+     * Consulta las credenciales ingresadas en SQL Server y abre {@link FrmPrincipal}
+     * si la autenticación es exitosa, almacenando los datos del empleado en {@link Sesion}.
+     */
     private void autenticar() {
         String sql = "SELECT id_usuario, nombre, rol FROM Usuarios WHERE usuario = ? AND clave = ?";
         try (PreparedStatement ps = ConexionSQL.getConexion().prepareStatement(sql)) {

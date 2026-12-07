@@ -17,8 +17,13 @@ import javax.swing.border.LineBorder;
 import javax.swing.table.DefaultTableModel;
 
 /**
+ * Módulo de reportes financieros e indicadores operativos del hotel. Calcula
+ * ingresos por rango de fechas, porcentaje de ocupación actual, estadías
+ * finalizadas y tickets pendientes, permitiendo exportar el detalle facturado a
+ * formato CSV.
  *
- * @author walbe, Juan A
+ * @author Juan Naveo
+ * @version 1.0
  */
 public class PanelReportes extends JPanel {
 
@@ -43,6 +48,10 @@ public class PanelReportes extends JPanel {
     private final Color clralerta = new Color(230, 126, 34);
     private final Color clrinfo = new Color(52, 152, 219);
 
+    /**
+     * Inicializa los filtros de fecha, tarjetas KPI y la tabla de historial
+     * facturado.
+     */
     public PanelReportes() {
         setLayout(new BorderLayout(15, 15));
         setBorder(new EmptyBorder(20, 20, 20, 20));
@@ -154,6 +163,10 @@ public class PanelReportes extends JPanel {
 
     }
 
+    /**
+     * Valida el rango de fechas ingresado y actualiza tanto los indicadores KPI
+     * como el detalle de estadías finalizadas en el período.
+     */
     //metodo cargar y refrescar datos
     public void cargarDatos() {
         String fInicio = txtfechainicio.getText().trim();
@@ -258,6 +271,10 @@ public class PanelReportes extends JPanel {
 
     }
 
+    /**
+     * Exporta el contenido actual de la tabla de estadías finalizadas a un
+     * archivo CSV.
+     */
     private void exportartabla() {
         if (modelotabla.getRowCount() == 0) {
             JOptionPane.showMessageDialog(this, "No hay datos en la tabla para exportar.", "Aviso", JOptionPane.INFORMATION_MESSAGE);

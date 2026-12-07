@@ -13,8 +13,13 @@ import javax.swing.table.DefaultTableModel;
 import java.io.FileWriter;
 
 /**
+ * Módulo operativo de recepción para la gestión de entradas, consumos y salidas.
+ * Contiene tres pestañas funcionales: Check-In (reservas pendientes y registro Walk-In),
+ * registro de consumos adicionales a estadías activas y procesamiento de Check-Out
+ * con cálculo de descuento VIP, generación de ticket de limpieza y emisión de recibo.
  *
- * @author walbe
+ * @author Juan De La Cruz
+ * @version 1.0
  */
 public class PanelRecepcion extends JPanel {
 
@@ -24,7 +29,9 @@ private DefaultTableModel modeloConsumos;
 
 
 
-
+/**
+     * Construye la interfaz con pestañas para Check-In, Consumos y Check-Out.
+*/
 public PanelRecepcion() {
     
     setLayout(new BorderLayout(15, 15));
@@ -57,7 +64,14 @@ public PanelRecepcion() {
 
     add(pestañas, BorderLayout.CENTER);
 }
-
+/**
+     * Refresca las tablas de reservas pendientes y estadías activas en las tres pestañas.
+     */
+public void cargarDatos() {
+        cargarReservasPendientes();
+        cargarEstadiasActivas();
+        cargarCheckOut();
+    }
 
 private JTable tablaReservas;
 private DefaultTableModel modeloReservas;
@@ -86,8 +100,6 @@ JButton btnWalkIn = new JButton("Registrar Walk-In");
     JPanel botones = new JPanel();
     botones.add(btnActualizar);
     botones.add(btnCheckIn);
-    botones.add(btnActualizar);
-    botones.add(btnCheckIn);
     botones.add(btnWalkIn);
 
     btnWalkIn.addActionListener(e -> registrarWalkIn());
@@ -103,7 +115,10 @@ JButton btnWalkIn = new JButton("Registrar Walk-In");
     return panel;
 }
 
-
+/**
+     * Registra en una sola transacción un huésped sin reserva previa, crea su estadía
+     * en estado {@code ACTIVA} y marca la habitación como {@code OCUPADA}.
+     */
 private void registrarWalkIn() {
 
     JTextField txtDocumento = new JTextField();
@@ -122,8 +137,7 @@ private void registrarWalkIn() {
         ORDER BY numero
     """;
 
-    try (Connection con = ConexionSQL.getConexion();
-         PreparedStatement ps = con.prepareStatement(sqlHabitaciones);
+    try (PreparedStatement ps = ConexionSQL.getConexion().prepareStatement(sqlHabitaciones);
          ResultSet rs = ps.executeQuery()) {
 
         while (rs.next()) {
@@ -305,7 +319,9 @@ private void registrarWalkIn() {
     }
 }
 
-
+/**
+     * Activa una reserva pendiente seleccionada y actualiza el estado de la habitación a {@code OCUPADA}.
+     */
 private void confirmarCheckIn() {
 
     int fila = tablaReservas.getSelectedRow();
@@ -653,7 +669,11 @@ private void cargarCheckOut() {
             "Error cargando estadías: " + e.getMessage());
     }
 }
-
+/**
+     * Calcula el total de hospedaje y consumos, aplica el 10% de descuento a huéspedes {@code VIP},
+     * finaliza la reserva, pasa la habitación a {@code LIMPIEZA}, genera el ticket automático
+     * en {@code Reportes} y exporta el recibo en formato de texto.
+     */
 
 private void procesarCheckOut() {
 

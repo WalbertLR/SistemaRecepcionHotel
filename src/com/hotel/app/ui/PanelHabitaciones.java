@@ -13,8 +13,12 @@ import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableModel;
 
 /**
+ * Módulo administrativo para la gestión del inventario de habitaciones y cuentas de empleados.
+ * Incluye búsqueda filtrada, validaciones de formato/rango y control de acceso exclusivo
+ * para el rol {@code ADMIN} en la administración de usuarios.
  *
- * @author walbe
+ * @author Walbert Lorenzo 
+ * @version 1.0
  */
 public class PanelHabitaciones extends JPanel {
 
@@ -32,7 +36,10 @@ public class PanelHabitaciones extends JPanel {
     private JPasswordField txtClaveUsuario;
     private JComboBox<String> cmbRolUsuario;
     private int idUsuarioSeleccionado = -1;
-
+    /**
+     * Inicializa el panel administrativo con pestañas independientes para el inventario
+     * de habitaciones y la gestión de usuarios y roles.
+     */
     public PanelHabitaciones() {
         setLayout(new BorderLayout(15, 15));
         setBorder(new EmptyBorder(20, 20, 20, 20));
@@ -49,6 +56,10 @@ public class PanelHabitaciones extends JPanel {
 
         add(tabbedPane, BorderLayout.CENTER);
     }
+    
+    /**
+     * Refresca simultáneamente las tablas de habitaciones y usuarios desde SQL Server.
+     */
 
     public void cargarDatos() {
         cargarHabitaciones();
@@ -273,6 +284,11 @@ public class PanelHabitaciones extends JPanel {
             cmbEstado.setSelectedItem(modeloHabitaciones.getValueAt(fila, 5).toString());
         }
     }
+    
+    /**
+     * Valida los datos del formulario y registra una nueva habitación o actualiza
+     * una existente en la tabla {@code Habitaciones}.
+     */
 
     private void guardarHabitacion() {
         if (txtNumero.getText().trim().isEmpty() || txtPiso.getText().trim().isEmpty() || txtPrecio.getText().trim().isEmpty()) {
@@ -426,6 +442,11 @@ public class PanelHabitaciones extends JPanel {
             txtClaveUsuario.setText("");
         }
     }
+    
+    /**
+     * Crea un nuevo empleado o actualiza sus datos y rol en la tabla {@code Usuarios},
+     * conservando la contraseña previa si el campo clave se deja vacío al editar.
+     */
 
     private void guardarUsuario() {
         String nombre = txtNombreUsuario.getText().trim();

@@ -32,6 +32,13 @@ import javax.swing.border.EmptyBorder;
  * Módulo 2 - Dashboard visual de habitaciones (Integrante 2).
  * Muestra una tarjeta por habitación, pintada según su estado.
  * Estándar del proyecto: JPanel, constructor sin parámetros y cargarDatos().
+ * 
+ * Panel visual de monitoreo en tiempo real del estado de todas las habitaciones del hotel.
+ * Muestra tarjetas codificadas por color según disponibilidad, filtros por piso y estado,
+ * leyenda de conteo y detalle emergente de ocupación, reservas o tickets activos.
+ *
+ * @author Camil Santana
+ * @version 1.0
  */
 public class PanelDashboard extends JPanel {
 
@@ -59,7 +66,10 @@ public class PanelDashboard extends JPanel {
     private final JPanel panelLeyenda = new JPanel(new FlowLayout(FlowLayout.LEFT, 12, 0));
 
     private boolean cargando = false; // evita que los combos recarguen mientras se llenan
-
+    /**
+     * Construye la interfaz del Dashboard con cabecera de filtros, cuadrícula de tarjetas
+     * y barra inferior de actualización.
+     */
     public PanelDashboard() {
         setLayout(new BorderLayout(15, 15));
         setBorder(new EmptyBorder(20, 20, 20, 20));
@@ -70,6 +80,10 @@ public class PanelDashboard extends JPanel {
         add(crearSur(), BorderLayout.SOUTH);
         // FrmPrincipal llama a cargarDatos() al abrir el panel
     }
+    /**
+     * Recarga la lista de pisos disponibles y actualiza las tarjetas de habitaciones
+     * y sus contadores de estado desde la base de datos.
+     */
 
     // =====================================================================
     //  MÉTODO PÚBLICO DEL ESTÁNDAR: FrmPrincipal lo llama al abrir el panel
@@ -294,6 +308,12 @@ public class PanelDashboard extends JPanel {
         muestra.setEstado(estado);
         return muestra.getColorEstado();
     }
+    /**
+     * Despliega un cuadro de diálogo con información contextual de la habitación seleccionada
+     * (huésped hospedado, reserva pendiente, ticket de mantenimiento/limpieza o tarifa).
+     *
+     * @param hab Objeto {@link Habitacion} correspondiente a la tarjeta presionada.
+     */
 
     // =====================================================================
     //  CLIC EN UNA TARJETA: detalle según el estado

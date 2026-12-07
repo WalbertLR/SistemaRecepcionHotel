@@ -7,6 +7,15 @@ import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.sql.*;
 
+/**
+ * Módulo de directorio y gestión de huéspedes del hotel.
+ * Permite buscar clientes por documento o nombre, registrar nuevos perfiles,
+ * actualizar datos de contacto y clasificar su categoría ({@code REGULAR} o {@code VIP}).
+ *
+ * @author Ashley Chalas
+ * @version 1.0
+ */
+
 public class PanelHuespedes extends JPanel {
 
     private JTable tablaHuespedes;
@@ -15,7 +24,9 @@ public class PanelHuespedes extends JPanel {
     private JComboBox<String> cmbCategoria;
     private JButton btnGuardar, btnActualizar, btnLimpiar;
     private int idHuespedSeleccionado = -1;
-
+    /**
+     * Construye el formulario y la tabla del directorio de huéspedes y carga los registros iniciales.
+     */
     public PanelHuespedes() {
         setLayout(new BorderLayout(15, 15));
         setBackground(Color.decode("#F8F9FA"));
@@ -123,7 +134,9 @@ public class PanelHuespedes extends JPanel {
         btn.setFocusPainted(false);
         return btn;
     }
-
+    /**
+     * Carga la lista completa de huéspedes registrados en la tabla principal.
+     */
     // Método estándar llamado por FrmPrincipal al entrar al módulo
     public void cargarDatos() {
         buscarHuespedes("");
@@ -154,6 +167,10 @@ public class PanelHuespedes extends JPanel {
         }
     }
 
+    /**
+     * Inserta un nuevo huésped en la base de datos validando campos obligatorios
+     * y controlando duplicados por número de documento.
+     */
     private void registrarHuesped() {
         String doc = txtDocumento.getText().trim();
         String nombre = txtNombre.getText().trim();
@@ -183,7 +200,9 @@ public class PanelHuespedes extends JPanel {
             }
         }
     }
-
+    /**
+     * Actualiza en SQL Server los datos del huésped actualmente seleccionado en la tabla.
+     */
     private void actualizarHuesped() {
         if (idHuespedSeleccionado == -1) return;
 

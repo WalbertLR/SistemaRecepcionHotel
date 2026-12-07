@@ -11,6 +11,15 @@ import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.time.temporal.ChronoUnit;
 
+/**
+ * Motor de reservas y consulta de disponibilidad por rango de fechas.
+ * Evita solapamientos de reservas, aplica tarifa dinámica de fin de semana (+15% viernes/sábado)
+ * y sincroniza el estado de las habitaciones cuando la reserva inicia el mismo día.
+ *
+ * @author Ashley Chalas
+ * @version 1.0
+ */
+
 public class PanelReservas extends JPanel {
 
     private JComboBox<ItemCombo> cmbHuesped;
@@ -20,7 +29,9 @@ public class PanelReservas extends JPanel {
     private JTable tablaReservas;
     private DefaultTableModel modeloReservas;
     private double totalCalculadoActual = 0.0;
-
+    /**
+     * Inicializa el formulario de cotización/reserva, el listado histórico y carga los datos iniciales.
+     */
     public PanelReservas() {
         setLayout(new BorderLayout(15, 15));
         setBackground(Color.decode("#F8F9FA"));
@@ -111,7 +122,9 @@ public class PanelReservas extends JPanel {
         btn.setFocusPainted(false);
         return btn;
     }
-
+    /**
+     * Actualiza el selector de huéspedes, la tabla de reservas y las habitaciones disponibles.
+     */
     // Método estándar llamado por FrmPrincipal
     public void cargarDatos() {
         cargarComboHuespedes();
@@ -132,7 +145,10 @@ public class PanelReservas extends JPanel {
             JOptionPane.showMessageDialog(this, "Error cargando huéspedes: " + ex.getMessage());
         }
     }
-
+    /**
+     * Consulta las habitaciones libres en el rango de fechas indicado, excluyendo aquellas
+     * en mantenimiento o con reservas activas/pendientes cruzadas.
+     */
     private void buscarHabitacionesDisponibles() {
         cmbHabitacionDisponible.removeAllItems();
         LocalDate entrada, salida;
@@ -208,7 +224,10 @@ public class PanelReservas extends JPanel {
         } catch (Exception ignored) {
         }
     }
-
+    /**
+     * Registra transaccionalmente una nueva reserva en estado {@code PENDIENTE} y marca
+     * la habitación como {@code RESERVADA} si la fecha de entrada es hoy.
+     */
     private void guardarReserva() {
         ItemCombo huesped = (ItemCombo) cmbHuesped.getSelectedItem();
         ItemHabitacion hab = (ItemHabitacion) cmbHabitacionDisponible.getSelectedItem();
@@ -255,7 +274,10 @@ public class PanelReservas extends JPanel {
             JOptionPane.showMessageDialog(this, "Error al guardar reserva: " + ex.getMessage(), "Error SQL", JOptionPane.ERROR_MESSAGE);
         }
     }
-
+    /**
+     * Cambia el estado de una reserva {@code PENDIENTE} a {@code CANCELADA} y libera
+     * la habitación asociada si estaba marcada como {@code RESERVADA}.
+     */
     private void cancelarReserva() {
         int fila = tablaReservas.getSelectedRow();
         if (fila == -1) {

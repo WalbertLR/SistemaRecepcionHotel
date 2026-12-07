@@ -15,8 +15,8 @@ import java.sql.SQLException;
 
 public class ConexionSQL {
     private static final String URL = "jdbc:sqlserver://localhost:1433;databaseName=HotelDB;encrypt=true;trustServerCertificate=true;";
-    private static final String USER = "Juan";
-    private static final String PASS = "1234"; 
+    private static final String USER = "sa";
+    private static final String PASS = "LaPasswordSQL"; 
     private static Connection conexion = null;
 
    public static Connection getConexion() {

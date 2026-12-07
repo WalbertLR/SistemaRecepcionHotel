@@ -10,8 +10,12 @@ import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 
 /**
+ * Ventana principal del Sistema de Gestión Hotelera.
+ * Administra el menú lateral, el contenedor central con {@link CardLayout} para alternar
+ * entre los módulos operativos y el control de permisos según el rol activo en {@link Sesion}.
  *
- * @author walbe
+ * @author Walbert Lorenzo 
+ * @version 1.0
  */
 public class FrmPrincipal extends JFrame {
     private CardLayout cardLayout;
@@ -24,7 +28,11 @@ public class FrmPrincipal extends JFrame {
     private PanelMantenimiento panelMantenimiento;
     private PanelHabitaciones panelHabitaciones;
     private PanelReportes panelReportes;
-    
+    /**
+     * Inicializa la ventana principal, instancia todos los paneles de módulos,
+     * aplica restricciones de acceso por rol ({@code ADMIN}, {@code RECEPCION}, {@code MANTENIMIENTO})
+     * y carga por defecto el panel Dashboard.
+     */
     public FrmPrincipal() {
         setTitle("Sistema de Gestión Hotelera - Usuario: " + Sesion.nombre + " [" + Sesion.rol + "]");
         setSize(1200, 720);
@@ -108,6 +116,12 @@ public class FrmPrincipal extends JFrame {
         add(panelContenido, BorderLayout.CENTER);
         panelDashboard.cargarDatos();
     }
+    /**
+     * Crea un botón estandarizado para la barra de navegación lateral.
+     *
+     * @param texto Etiqueta visible del botón en el menú.
+     * @return Instancia de {@link JButton} con el estilo visual del menú.
+     */
 
     private JButton crearBotonMenu(String texto) {
         JButton btn = new JButton(texto);
