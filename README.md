@@ -1,13 +1,4 @@
- 👥 Equipo de Desarrollo (ITLA)
 
- | # | Estudiantes | Matrícula |
-| :---: | :--- | :---: |
-| **1** | **Camilo Santana** | `2024-2443` |
-| **2** | **Luis Ernesto Vargas** | `2025-1071` |
-| **3** | **Ashley Chalas** | `2026-0038` |
-| **4** | **Juan Naveo** | `2026-0123` |
-| **5** | **Walbert Lorenzo** | `2026-1031` |
-| **6** | **Juan De La Cruz** | `2026-1033` |
 
 # Sistema de Gestión Hotelera (`SistemaRecepcionHotel`)
 
@@ -15,7 +6,64 @@
 
 **Sistema de Gestión Hotelera (`SistemaRecepcionHotel`)** es una aplicación de escritorio desarrollada en **Java (Swing)** conectada a **Microsoft SQL Server** que centraliza la operación diaria de un hotel en una única interfaz modular. El sistema cubre el ciclo completo de atención al cliente y control interno: monitoreo visual de habitaciones en tiempo real, cotización y gestión de reservas sin solapamiento, directorio de huéspedes (`REGULAR` y `VIP`), operaciones de recepción (*Check-In*, *Walk-In*, consumos y *Check-Out* con facturación y recibo), seguimiento de mantenimiento/limpieza, administración de inventario/personal con control de acceso por roles (`ADMIN`, `RECEPCION`, `MANTENIMIENTO`) y generación de reportes financieros exportables a CSV.
 
-## 2. Documentación Técnica para la Implementación
+## 2. Pantallas del Funcionamiento (Flujo Operativo)
+
+### 2.1. Inicio de Sesión (`FrmLogin`)
+
+Autentica al empleado mediante usuario y contraseña, mostrando su nombre y rol activo en la barra de título principal (`Sistema de Gestión Hotelera - Usuario: [Nombre] [ROL]`).
+
+![Pantalla de Inicio de Sesión](docs/img/01_login.png)
+
+### 2.2. Dashboard Visual de Habitaciones (`PanelDashboard`)
+
+Cuadrícula de tarjetas codificadas por color (`DISPONIBLE`, `OCUPADA`, `RESERVADA`, `LIMPIEZA`, `MANTENIMIENTO`), filtros dinámicos por piso/estado y leyenda con conteo en tiempo real. Al hacer clic en cualquier tarjeta se despliega un diálogo con el detalle del huésped actual, reserva próxima o ticket pendiente.
+
+![Pantalla del Dashboard de Habitaciones](docs/img/02_dashboard.png)
+
+### 2.3. Motor de Reservas (`PanelReservas`)
+
+Panel izquierdo de cotización que filtra habitaciones libres según rango de fechas (`AAAA-MM-DD`), calcula noches y recargos de fin de semana (+15%), y panel derecho con el historial de reservas y botón de cancelación.
+
+![Pantalla del Motor de Reservas](docs/img/03_reservas.png)
+
+### 2.4. Directorio de Huéspedes (`PanelHuespedes`)
+
+Buscador por cédula o nombre, tabla de clientes y formulario inferior para registrar o actualizar datos de contacto y categoría (`REGULAR` o `VIP`).
+
+![Pantalla del Directorio de Huéspedes](docs/img/04_huespedes.png)
+
+### 2.5. Recepción: Check-In, Consumos y Check-Out (`PanelRecepcion`)
+
+Organizada en 3 pestañas operativas:
+* **Check-In:** Convierte reservas pendientes en estadías activas o registra clientes sin reserva mediante el formulario modal *Walk-In*.
+* **Consumos:** Permite cargar productos o servicios adicionales a cualquier estadía `ACTIVA`.
+* **Check-Out:** Muestra el resumen de cuenta (hospedaje + consumos - descuento VIP), finaliza la estadía, envía la habitación a limpieza y genera el recibo descargable `.txt`.
+
+![Pantalla de Recepción Check-In y Walk-In](docs/img/05_recepcion_checkin.png)
+
+![Pantalla de Recepción Check-Out y Facturación](docs/img/06_recepcion_checkout.png)
+
+### 2.6. Mantenimiento y Limpieza (`PanelMantenimiento`)
+
+Tarjetas KPI superiores, formulario lateral para reportar averías por especialidad/zona/prioridad, pestañas de *Pendientes*, *Historial* y *Habitaciones*, panel derecho con vista previa imprimible del ticket y botón *Finalizar* que libera la habitación a `DISPONIBLE`.
+
+![Pantalla de Mantenimiento y Reparaciones](docs/img/07_mantenimiento.png)
+
+### 2.7. Administración e Inventario (`PanelHabitaciones`)
+
+Gestión CRUD de habitaciones (validando formato de número, rango de piso 1–50 y precio) y gestión de empleados y roles (habilitada únicamente para `ADMIN`).
+
+![Pantalla de Administración de Habitaciones](docs/img/08_admin_habitaciones.png)
+
+![Pantalla de Administración de Usuarios y Roles](docs/img/09_admin_usuarios.png)
+
+### 2.8. Reportes e Ingresos (`PanelReportes`)
+
+Filtro por rango de fechas, 4 indicadores KPI (ingresos del período, ocupación actual, estadías finalizadas y tickets pendientes), tabla detallada de facturación y botón *Exportar* a archivo `.csv`.
+
+![Pantalla de Reportes e Ingresos](docs/img/10_reportes.png)
+
+## 3. Documentación Técnica para la Implementación
 
 ### Requisitos del Entorno
 
@@ -72,7 +120,7 @@ El sistema opera sobre 6 tablas relacionales principales en SQL Server:
 3. **Resolución de Dependencias:** Confirmar que el archivo `.jar` del controlador JDBC de Microsoft SQL Server esté agregado en *Libraries* dentro de las propiedades del proyecto en NetBeans.
 4. **Compilación y Ejecución:** Ejecutar *Clean and Build* (`Shift + F11`) y arrancar desde la clase principal (`FrmLogin`).
 
-## 3. Manual del Desarrollador
+## 4. Manual del Desarrollador
 
 ### Estándares y Convenciones del Código
 
@@ -97,59 +145,15 @@ El sistema opera sobre 6 tablas relacionales principales en SQL Server:
   * *Check-Out* $\rightarrow$ calcula descuento del **10%** si el huésped es `VIP`, finaliza la reserva (`FINALIZADA`), cambia la habitación a `LIMPIEZA`, crea automáticamente un ticket `LIMPIEZA` en `Reportes` y exporta un recibo `.txt`.
   * *Mantenimiento (Finalizar)* $\rightarrow$ cierra el ticket (`RESUELTO`) y devuelve la habitación de `MANTENIMIENTO` o `LIMPIEZA` a `DISPONIBLE` solo cuando no le quedan tickets `PENDIENTE`.
 
-## 4. Pantallas del Funcionamiento (Flujo Operativo)
 
-### 4.1. Inicio de Sesión (`FrmLogin`)
 
-Autentica al empleado mediante usuario y contraseña, mostrando su nombre y rol activo en la barra de título principal (`Sistema de Gestión Hotelera - Usuario: [Nombre] [ROL]`).
+👥 Equipo de Desarrollo (ITLA)
 
-![Pantalla de Inicio de Sesión](docs/img/01_login.png)
-
-### 4.2. Dashboard Visual de Habitaciones (`PanelDashboard`)
-
-Cuadrícula de tarjetas codificadas por color (`DISPONIBLE`, `OCUPADA`, `RESERVADA`, `LIMPIEZA`, `MANTENIMIENTO`), filtros dinámicos por piso/estado y leyenda con conteo en tiempo real. Al hacer clic en cualquier tarjeta se despliega un diálogo con el detalle del huésped actual, reserva próxima o ticket pendiente.
-
-![Pantalla del Dashboard de Habitaciones](docs/img/02_dashboard.png)
-
-### 4.3. Motor de Reservas (`PanelReservas`)
-
-Panel izquierdo de cotización que filtra habitaciones libres según rango de fechas (`AAAA-MM-DD`), calcula noches y recargos de fin de semana (+15%), y panel derecho con el historial de reservas y botón de cancelación.
-
-![Pantalla del Motor de Reservas](docs/img/03_reservas.png)
-
-### 4.4. Directorio de Huéspedes (`PanelHuespedes`)
-
-Buscador por cédula o nombre, tabla de clientes y formulario inferior para registrar o actualizar datos de contacto y categoría (`REGULAR` o `VIP`).
-
-![Pantalla del Directorio de Huéspedes](docs/img/04_huespedes.png)
-
-### 4.5. Recepción: Check-In, Consumos y Check-Out (`PanelRecepcion`)
-
-Organizada en 3 pestañas operativas:
-* **Check-In:** Convierte reservas pendientes en estadías activas o registra clientes sin reserva mediante el formulario modal *Walk-In*.
-* **Consumos:** Permite cargar productos o servicios adicionales a cualquier estadía `ACTIVA`.
-* **Check-Out:** Muestra el resumen de cuenta (hospedaje + consumos - descuento VIP), finaliza la estadía, envía la habitación a limpieza y genera el recibo descargable `.txt`.
-
-![Pantalla de Recepción Check-In y Walk-In](docs/img/05_recepcion_checkin.png)
-
-![Pantalla de Recepción Check-Out y Facturación](docs/img/06_recepcion_checkout.png)
-
-### 4.6. Mantenimiento y Limpieza (`PanelMantenimiento`)
-
-Tarjetas KPI superiores, formulario lateral para reportar averías por especialidad/zona/prioridad, pestañas de *Pendientes*, *Historial* y *Habitaciones*, panel derecho con vista previa imprimible del ticket y botón *Finalizar* que libera la habitación a `DISPONIBLE`.
-
-![Pantalla de Mantenimiento y Reparaciones](docs/img/07_mantenimiento.png)
-
-### 4.7. Administración e Inventario (`PanelHabitaciones`)
-
-Gestión CRUD de habitaciones (validando formato de número, rango de piso 1–50 y precio) y gestión de empleados y roles (habilitada únicamente para `ADMIN`).
-
-![Pantalla de Administración de Habitaciones](docs/img/08_admin_habitaciones.png)
-
-![Pantalla de Administración de Usuarios y Roles](docs/img/09_admin_usuarios.png)
-
-### 4.8. Reportes e Ingresos (`PanelReportes`)
-
-Filtro por rango de fechas, 4 indicadores KPI (ingresos del período, ocupación actual, estadías finalizadas y tickets pendientes), tabla detallada de facturación y botón *Exportar* a archivo `.csv`.
-
-![Pantalla de Reportes e Ingresos](docs/img/10_reportes.png)
+ | # | Estudiantes | Matrícula |
+| :---: | :--- | :---: |
+| **1** | **Camilo Santana** | `2024-2443` |
+| **2** | **Luis Ernesto Vargas** | `2025-1071` |
+| **3** | **Ashley Chalas** | `2026-0038` |
+| **4** | **Juan Naveo** | `2026-0123` |
+| **5** | **Walbert Lorenzo** | `2026-1031` |
+| **6** | **Juan De La Cruz** | `2026-1033` |
