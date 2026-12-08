@@ -1,3 +1,14 @@
+ 👥 Equipo de Desarrollo (ITLA)
+
+ | # | Estudiantes | Matrícula |
+| :---: | :--- | :---: |
+| **1** | **Camilo Santana** | `2024-2443` |
+| **2** | **Luis Ernesto Vargas** | `2025-1071` |
+| **3** | **Ashley Chalas** | `2026-0038` |
+| **4** | **Juan Naveo** | `2026-0123` |
+| **5** | **Walbert Lorenzo** | `2026-1031` |
+| **6** | **Juan De La Cruz** | `2026-1033` |
+
 # Sistema de Gestión Hotelera (`SistemaRecepcionHotel`)
 
 ## 1. Breve Descripción del Sistema
