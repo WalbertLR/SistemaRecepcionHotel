@@ -28,6 +28,7 @@ public class FrmPrincipal extends JFrame {
     private PanelMantenimiento panelMantenimiento;
     private PanelHabitaciones panelHabitaciones;
     private PanelReportes panelReportes;
+    private PanelAcercaDe panelAcercaDe;
     /**
      * Inicializa la ventana principal, instancia todos los paneles de módulos,
      * aplica restricciones de acceso por rol ({@code ADMIN}, {@code RECEPCION}, {@code MANTENIMIENTO})
@@ -42,7 +43,7 @@ public class FrmPrincipal extends JFrame {
 
         // Menú lateral
         JPanel menuLateral = new JPanel();
-        menuLateral.setLayout(new GridLayout(9, 1, 5, 8));
+        menuLateral.setLayout(new GridLayout(10, 1, 5, 8));
         menuLateral.setBackground(new Color(33, 37, 41));
         menuLateral.setBorder(new EmptyBorder(15, 10, 15, 10));
         menuLateral.setPreferredSize(new Dimension(210, 0));
@@ -59,6 +60,7 @@ public class FrmPrincipal extends JFrame {
         JButton btnMantenimiento = crearBotonMenu("Mantenimiento");
         JButton btnHabitaciones = crearBotonMenu("Administración");
         JButton btnReportes = crearBotonMenu("Reportes");
+        JButton btnAcercaDe = crearBotonMenu("Acerca de");
         JButton btnSalir = crearBotonMenu("Cerrar Sesión");
 
         menuLateral.add(btnDashboard);
@@ -68,6 +70,7 @@ public class FrmPrincipal extends JFrame {
         menuLateral.add(btnMantenimiento);
         menuLateral.add(btnHabitaciones);
         menuLateral.add(btnReportes);
+        menuLateral.add(btnAcercaDe);
         menuLateral.add(btnSalir);
 
         // Control de permisos por rol
@@ -93,6 +96,7 @@ public class FrmPrincipal extends JFrame {
         panelMantenimiento = new PanelMantenimiento();
         panelHabitaciones = new PanelHabitaciones();
         panelReportes = new PanelReportes();
+        panelAcercaDe = new PanelAcercaDe();
 
         panelContenido.add(panelDashboard, "DASHBOARD");
         panelContenido.add(panelRecepcion, "RECEPCION");
@@ -101,6 +105,7 @@ public class FrmPrincipal extends JFrame {
         panelContenido.add(panelMantenimiento, "MANTENIMIENTO");
         panelContenido.add(panelHabitaciones, "HABITACIONES");
         panelContenido.add(panelReportes, "REPORTES");
+        panelContenido.add(panelAcercaDe, "ACERCA_DE");
 
         // Eventos de navegación (refrescan datos automáticamente al entrar)
         btnDashboard.addActionListener(e -> { panelDashboard.cargarDatos(); cardLayout.show(panelContenido, "DASHBOARD"); });
@@ -110,6 +115,7 @@ public class FrmPrincipal extends JFrame {
         btnMantenimiento.addActionListener(e -> { panelMantenimiento.cargarDatos(); cardLayout.show(panelContenido, "MANTENIMIENTO"); });
         btnHabitaciones.addActionListener(e -> { panelHabitaciones.cargarDatos(); cardLayout.show(panelContenido, "HABITACIONES"); });
         btnReportes.addActionListener(e -> { panelReportes.cargarDatos(); cardLayout.show(panelContenido, "REPORTES"); });
+        btnAcercaDe.addActionListener(e -> { panelAcercaDe.cargarDatos(); cardLayout.show(panelContenido, "ACERCA_DE"); });
         btnSalir.addActionListener(e -> { new FrmLogin().setVisible(true); dispose(); });
 
         add(menuLateral, BorderLayout.WEST);

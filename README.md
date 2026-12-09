@@ -1,4 +1,31 @@
+<div align="center">
 
+# 🏨 Sistema de Gestión Hotelera
+### `SistemaRecepcionHotel` — Solución Integral de Administración y Recepción
+
+[![Java](https://img.shields.io/badge/Java-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)](https://www.java.com/)
+[![Swing](https://img.shields.io/badge/GUI-Java%20Swing-007396?style=for-the-badge&logo=java&logoColor=white)](https://docs.oracle.com/javase/tutorial/uiswing/)
+[![NetBeans](https://img.shields.io/badge/IDE-Apache%20NetBeans-1B6AC6?style=for-the-badge&logo=apachenetbeanside&logoColor=white)](https://netbeans.apache.org/)
+[![Database](https://img.shields.io/badge/Database-SQL%20Server-CC2927?style=for-the-badge&logo=microsoftsqlserver&logoColor=white)](https://www.microsoft.com/sql-server)
+[![ITLA](https://img.shields.io/badge/Institución-ITLA-003366?style=for-the-badge)](https://itla.edu.do/)
+
+**Proyecto Final — Desarrollo de Software**  
+*Instituto Tecnológico de Las Américas (ITLA)*  
+**Docente:** Prof. Jesús Quezada
+
+</div>
+ 👥 Equipo de Desarrollo (ITLA)
+
+| # | Estudiantes | Rol | Matrícula |
+| :---: | :--- | :--- | :---: |
+| **1** | **Walbert Lorenzo** | Líder del equipo | `2026-1031` |
+| **2** | **Camil Santana** | Diseñador | `2024-2443` |
+| **3** | **Juan Naveo** | Analista | `2026-0123` |
+| **4** | **Ashley Chalas** | Tester | `2026-0038` |
+| **5** | **Juan De La Cruz** | Project Manager | `2026-1033` |
+| **6** | **Luis Ernesto Vargas** | Base de datos | `2025-1071` |
+
+---
 
 # Sistema de Gestión Hotelera (`SistemaRecepcionHotel`)
 
@@ -28,7 +55,7 @@ Panel izquierdo de cotización que filtra habitaciones libres según rango de fe
 
 ### 2.4. Directorio de Huéspedes (`PanelHuespedes`)
 
-Buscador por cédula o nombre, tabla de clientes y formulario inferior para registrar o actualizar datos de contacto y categoría (`REGULAR` o `VIP`).
+Buscador por cédula o nombre, tabla de clientes y formulario inferior para registrar, actualizar o eliminar huéspedes (con confirmación; no permite borrar huéspedes que tengan reservas registradas) y asignar su categoría (`REGULAR` o `VIP`).
 
 ![Pantalla del Directorio de Huéspedes](docs/img/04_huespedes.png)
 
@@ -62,6 +89,12 @@ Gestión CRUD de habitaciones (validando formato de número, rango de piso 1–5
 Filtro por rango de fechas, 4 indicadores KPI (ingresos del período, ocupación actual, estadías finalizadas y tickets pendientes), tabla detallada de facturación y botón *Exportar* a archivo `.csv`.
 
 ![Pantalla de Reportes e Ingresos](docs/img/10_reportes.png)
+
+### 2.9. Acerca de (`PanelAcercaDe`)
+
+Sección informativa disponible para todos los roles desde el menú lateral. Muestra el nombre y la versión del software, una descripción breve de su propósito, un manual de usuario simplificado con los pasos de cada módulo y los créditos del equipo de desarrollo con sus matrículas.
+
+![Pantalla Acerca de](docs/img/11_acerca_de.png)
 
 ## 3. Documentación Técnica para la Implementación
 
@@ -97,7 +130,8 @@ SistemaRecepcionHotel/
                     ├── PanelHuespedes.java       # CRUD y búsqueda de clientes
                     ├── PanelMantenimiento.java   # Tickets de averías y liberación de limpieza
                     ├── PanelHabitaciones.java    # Administración de habitaciones y usuarios
-                    └── PanelReportes.java        # KPIs financieros y exportación CSV
+                    ├── PanelReportes.java        # KPIs financieros y exportación CSV
+                    └── PanelAcercaDe.java        # Versión, manual de usuario y créditos
 ```
 
 ### Arquitectura de Base de Datos (`HotelDB`)
@@ -144,16 +178,3 @@ El sistema opera sobre 6 tablas relacionales principales en SQL Server:
   * *Check-In / Walk-In* $\rightarrow$ cambia habitación a `OCUPADA` y reserva a `ACTIVA`.
   * *Check-Out* $\rightarrow$ calcula descuento del **10%** si el huésped es `VIP`, finaliza la reserva (`FINALIZADA`), cambia la habitación a `LIMPIEZA`, crea automáticamente un ticket `LIMPIEZA` en `Reportes` y exporta un recibo `.txt`.
   * *Mantenimiento (Finalizar)* $\rightarrow$ cierra el ticket (`RESUELTO`) y devuelve la habitación de `MANTENIMIENTO` o `LIMPIEZA` a `DISPONIBLE` solo cuando no le quedan tickets `PENDIENTE`.
-
-
-
-👥 Equipo de Desarrollo (ITLA)
-
- | # | Estudiantes | Matrícula |
-| :---: | :--- | :---: |
-| **1** | **Camilo Santana** | `2024-2443` |
-| **2** | **Luis Ernesto Vargas** | `2025-1071` |
-| **3** | **Ashley Chalas** | `2026-0038` |
-| **4** | **Juan Naveo** | `2026-0123` |
-| **5** | **Walbert Lorenzo** | `2026-1031` |
-| **6** | **Juan De La Cruz** | `2026-1033` |

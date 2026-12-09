@@ -10,7 +10,8 @@ import java.sql.*;
 /**
  * Módulo de directorio y gestión de huéspedes del hotel.
  * Permite buscar clientes por documento o nombre, registrar nuevos perfiles,
- * actualizar datos de contacto y clasificar su categoría ({@code REGULAR} o {@code VIP}).
+ * actualizar datos de contacto, clasificar su categoría ({@code REGULAR} o {@code VIP})
+ * y eliminar huéspedes que no tengan reservas asociadas.
  *
  * @author Ashley Chalas
  * @version 1.0
@@ -22,7 +23,7 @@ public class PanelHuespedes extends JPanel {
     private DefaultTableModel modeloTabla;
     private JTextField txtBuscar, txtDocumento, txtNombre, txtTelefono, txtCorreo;
     private JComboBox<String> cmbCategoria;
-    private JButton btnGuardar, btnActualizar, btnLimpiar;
+    private JButton btnGuardar, btnActualizar, btnEliminar, btnLimpiar;
     private int idHuespedSeleccionado = -1;
     /**
      * Construye el formulario y la tabla del directorio de huéspedes y carga los registros iniciales.
@@ -110,15 +111,19 @@ public class PanelHuespedes extends JPanel {
 
         btnGuardar = crearBoton("Registrar Huésped", "#0D6EFD");
         btnActualizar = crearBoton("Actualizar", "#198754");
+        btnEliminar = crearBoton("Eliminar", "#DC3545");
         btnLimpiar = crearBoton("Limpiar", "#6C757D");
         btnActualizar.setEnabled(false);
+        btnEliminar.setEnabled(false);
 
         btnGuardar.addActionListener(e -> registrarHuesped());
         btnActualizar.addActionListener(e -> actualizarHuesped());
+        btnEliminar.addActionListener(e -> eliminarHuesped());
         btnLimpiar.addActionListener(e -> limpiarFormulario());
 
         filaBotones.add(btnGuardar);
         filaBotones.add(btnActualizar);
+        filaBotones.add(btnEliminar);
         filaBotones.add(btnLimpiar);
 
         panelSur.add(filaCampos);
@@ -224,6 +229,38 @@ public class PanelHuespedes extends JPanel {
         }
     }
 
+    /**
+     * Elimina el huésped seleccionado después de pedir confirmación.
+     * Si el huésped tiene reservas registradas, SQL Server lo impide por la llave foránea
+     * y se muestra un aviso en lugar de borrar su historial.
+     */
+    private void eliminarHuesped() {
+        if (idHuespedSeleccionado == -1) return;
+
+        int respuesta = JOptionPane.showConfirmDialog(this,
+                "¿Desea eliminar al huésped \"" + txtNombre.getText().trim() + "\"?\nEsta acción no se puede deshacer.",
+                "Confirmar eliminación", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+        if (respuesta != JOptionPane.YES_OPTION) return;
+
+        String sql = "DELETE FROM Huespedes WHERE id_huesped = ?";
+        try (PreparedStatement ps = ConexionSQL.getConexion().prepareStatement(sql)) {
+            ps.setInt(1, idHuespedSeleccionado);
+            ps.executeUpdate();
+
+            JOptionPane.showMessageDialog(this, "Huésped eliminado correctamente.");
+            limpiarFormulario();
+            cargarDatos();
+        } catch (SQLException ex) {
+            if (ex.getErrorCode() == 547) { // Conflicto con la llave foránea de Reservas
+                JOptionPane.showMessageDialog(this,
+                        "No se puede eliminar: el huésped tiene reservas registradas en el sistema.",
+                        "Huésped con historial", JOptionPane.WARNING_MESSAGE);
+            } else {
+                JOptionPane.showMessageDialog(this, "Error al eliminar: " + ex.getMessage(), "Error SQL", JOptionPane.ERROR_MESSAGE);
+            }
+        }
+    }
+
     private void cargarFormularioDesdeTabla() {
         int fila = tablaHuespedes.getSelectedRow();
         idHuespedSeleccionado = Integer.parseInt(modeloTabla.getValueAt(fila, 0).toString());
@@ -235,6 +272,7 @@ public class PanelHuespedes extends JPanel {
 
         btnGuardar.setEnabled(false);
         btnActualizar.setEnabled(true);
+        btnEliminar.setEnabled(true);
     }
 
     private void limpiarFormulario() {
@@ -247,5 +285,6 @@ public class PanelHuespedes extends JPanel {
         tablaHuespedes.clearSelection();
         btnGuardar.setEnabled(true);
         btnActualizar.setEnabled(false);
+        btnEliminar.setEnabled(false);
     }
 }
