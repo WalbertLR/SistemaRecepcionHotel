@@ -61,6 +61,14 @@ Filtro por rango de fechas, 4 indicadores KPI (ingresos del período, ocupación
 
 ![Pantalla de Reportes e Ingresos](docs/img/10_reportes.png)
 
+![Reportes e Ingresos](docs/img/10_reportes.png)
+
+### 2.9. Acerca del Sistema (`PanelAcercaDe`)
+
+Muestra la ficha técnica de la aplicación (versión, stack tecnológico Java Swing + SQL Server), descripción del propósito del proyecto y los créditos de los integrantes del equipo de desarrollo.
+
+![Acerca del Sistema](docs/img/11_acerca_de.png)
+
 ## 3. Documentación Técnica para la Implementación
 
 ### Requisitos del Entorno
