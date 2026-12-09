@@ -102,8 +102,8 @@ SistemaRecepcionHotel/
                     ├── PanelReservas.java        # Motor de reservas y disponibilidad
                     ├── PanelHuespedes.java       # CRUD y búsqueda de clientes
                     ├── PanelMantenimiento.java   # Tickets de averías y liberación de limpieza
-                    ├── PanelHabitaciones.java    # Administración de habitaciones y usuarios
-                    └── PanelReportes.java        # KPIs financieros y exportación CSV
+                    ├── PanelReportes.java        # KPIs financieros y exportación CSV
+                    └── PanelAcercaDe.java        # Información del sistema, versión y créditos
 ```
 
 ### Arquitectura de Base de Datos (`HotelDB`)
